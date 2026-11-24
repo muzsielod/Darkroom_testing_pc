@@ -1,0 +1,38 @@
+name: Build portable Darkroom for Windows
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-2022
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Compile, test and package portable app
+        shell: pwsh
+        run: |
+          $output = Join-Path $env:RUNNER_TEMP 'darkroom-output'
+          .\desktop\build-github.ps1 -Output $output
+
+      - name: Upload portable Windows app
+        uses: actions/upload-artifact@v4
+        with:
+          name: Darkroom-Windows-0.3.0
+          path: ${{ runner.temp }}\darkroom-output\Darkroom-Windows.zip
+          if-no-files-found: error
+          retention-days: 30

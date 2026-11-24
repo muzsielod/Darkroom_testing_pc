@@ -1,0 +1,12 @@
+# Build outputs
+artifacts/
+build/
+*.class
+*.log
+
+# IDE/user files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

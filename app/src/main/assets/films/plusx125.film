@@ -1,0 +1,16 @@
+name=Kodak Plus-X 125
+description=Classic monochrome, smooth midtones and fine grain
+profileRevision=1
+contrast=1.08
+highlightRolloff=26
+black=0.02
+white=1.0
+sat=0
+grain=0.27
+grainSize=1
+toneToe=0.011
+toneShoulder=0.26
+bw=true
+bwRed=0.325
+bwGreen=0.56
+bwBlue=0.115

@@ -1,0 +1,142 @@
+{
+  "sourceCommit": "91766016fb1d5f7dbbd158f02e2d70aa18179ee3",
+  "files": [
+    {
+      "path": "app/src/main/java/org/darkroom/FilmLook.java",
+      "sha256": "49b803c8eea498dd4c776377c2dc33eb64c60d5b1b30eac8fbb93abe6beb3fa7"
+    },
+    {
+      "path": "app/src/main/java/org/darkroom/FilmStock.java",
+      "sha256": "1404b577d0d6863475bbb1afca07e80b0ee11247c37852ac05df1e13b7fe2d5b"
+    },
+    {
+      "path": "app/src/main/java/org/darkroom/DevelopSettings.java",
+      "sha256": "e989a2fa817370fa8f1ac24a2e085fda4c5ec190309571888012cb01aba69dbb"
+    },
+    {
+      "path": "app/src/main/java/org/darkroom/JpegExif.java",
+      "sha256": "c98a802a05f252459c0aa1c1a7a7a3514577041bab1d03c98f336fc9489b62cc"
+    },
+    {
+      "path": "app/src/main/assets/films/acros100ii.film",
+      "sha256": "39fb6689552a1545bc899f4c4ed2f21feb8b125099a9b543fe2df3d315a8e5c2"
+    },
+    {
+      "path": "app/src/main/assets/films/apx100.film",
+      "sha256": "beafc15438d850d58c4a12e3a60e7f278964abece382019ddbe99ce6f3bfcd5a"
+    },
+    {
+      "path": "app/src/main/assets/films/cine400d.film",
+      "sha256": "e123495a335650a0393dc86c64eb115f47affdfc611a4e0bfbf82cbe7b490e83"
+    },
+    {
+      "path": "app/src/main/assets/films/cine800t.film",
+      "sha256": "2200bdf557d23c0fc6391e0d73cab35c731a03e2f0d031db3d934e83db916748"
+    },
+    {
+      "path": "app/src/main/assets/films/colorplus200.film",
+      "sha256": "850749e3efcb9da50994d7a053cd046a856d4b82390e5a3e50fe042d5d30fdc2"
+    },
+    {
+      "path": "app/src/main/assets/films/delta3200.film",
+      "sha256": "be03f8c1c5613de5dd48728557a3ce86a86c9efea5a99d2c0bb95a603bb1bf52"
+    },
+    {
+      "path": "app/src/main/assets/films/ektar100.film",
+      "sha256": "9ed177a10d58e22dc38d2f0c684da1103bfd31ccf604a5b40be61d66b1a6a9ec"
+    },
+    {
+      "path": "app/src/main/assets/films/fp4plus125.film",
+      "sha256": "9312f25e094ecb8da14bddf5657f62b736022c7024714df06b5daecb6ea03c07"
+    },
+    {
+      "path": "app/src/main/assets/films/fullspectrum.film",
+      "sha256": "c98eb7b84973d9b3b4105202735dc07728ba346a61a83ccd46e58650caf43973"
+    },
+    {
+      "path": "app/src/main/assets/films/gold200.film",
+      "sha256": "815aabbf4b306966281763f2ee9ba946085d3b34a274612fc2bf4eacbd6851a9"
+    },
+    {
+      "path": "app/src/main/assets/films/hp5plus400.film",
+      "sha256": "7d21479c1b506fb76f1187f9acab898d93248fcb5bfba53ec43a30ea7298d48e"
+    },
+    {
+      "path": "app/src/main/assets/films/ir665.film",
+      "sha256": "d7f4719f1cae57451741ada38ea27e60f7f77db96940cda185323d65bfd1e7eb"
+    },
+    {
+      "path": "app/src/main/assets/films/ir720.film",
+      "sha256": "389d4c32f31b0083dc51f7e1a10bb133bd68dd67140e28d65bf308f217250c42"
+    },
+    {
+      "path": "app/src/main/assets/films/ir850.film",
+      "sha256": "215c053d1ad83867d0fb797600a05e386da5d36a227b1f650a172d4fa47b7ace"
+    },
+    {
+      "path": "app/src/main/assets/films/kodachrome64.film",
+      "sha256": "53f6f80a4f12d9fa8f40a4546913165de9db6f6bcf02e04286bdbaf7a1fea0db"
+    },
+    {
+      "path": "app/src/main/assets/films/lomo800.film",
+      "sha256": "deb394b12b8bc50d2558d577b8f62716d7a85887e53675434081324c3ff91a6f"
+    },
+    {
+      "path": "app/src/main/assets/films/plusx125.film",
+      "sha256": "4c09f169455fcbe4660afee4ba3655c164788a9d682b343e0424fb82cfca060e"
+    },
+    {
+      "path": "app/src/main/assets/films/portra160.film",
+      "sha256": "d56b8c44dac3b49a19fc8111c1a834b128634ade076a1ad0a74f240c8b4dd258"
+    },
+    {
+      "path": "app/src/main/assets/films/portra400.film",
+      "sha256": "664acdb8c988fc1e868f8f24ddae0d86f66402b6d12f0262d9d85267b561336c"
+    },
+    {
+      "path": "app/src/main/assets/films/portra800.film",
+      "sha256": "06f7b4b92f12a8238bc85192481ea3f950a98a7af5386b1b0e79c39e9a70ee9b"
+    },
+    {
+      "path": "app/src/main/assets/films/pro400h.film",
+      "sha256": "defaf3bc368a550d79a60d8a617fccbcb7833bf821a5243fcdcfd852cbb2a2ae"
+    },
+    {
+      "path": "app/src/main/assets/films/provia100f.film",
+      "sha256": "f4ff34329a9979c87efb95aa604f47ee6d3950ecfe5a24e0b3c430075d602d09"
+    },
+    {
+      "path": "app/src/main/assets/films/superia400.film",
+      "sha256": "62bc26aaabe2ae7b11457c478a897f7bc0d43cd95e3be0af501db0bc20467538"
+    },
+    {
+      "path": "app/src/main/assets/films/tmax400.film",
+      "sha256": "456862e97c3ddb6e61fde89d378084d23a339bf849590d92f20be9e094e242d6"
+    },
+    {
+      "path": "app/src/main/assets/films/trix400.film",
+      "sha256": "11dc88c48965de18b6dc316e109fd98c8fc1f42a8ff9e5a18540f278e59f37e8"
+    },
+    {
+      "path": "app/src/main/assets/films/ultramax400.film",
+      "sha256": "7371c7a254adebcb8e48a1abec1794d7fe2e55c86c5aa389dd0eb9a6d4f90630"
+    },
+    {
+      "path": "app/src/main/assets/films/velvia50.film",
+      "sha256": "557597d21db4aded07bc8ddbefc1381b929df1537d20802d7d623988ca862fb6"
+    },
+    {
+      "path": "app/src/main/assets/films/vision250d.film",
+      "sha256": "d356e7d3a437173f3dd2acfc2e767012cdcb754f089778697f968bd5a5312247"
+    },
+    {
+      "path": "app/src/main/assets/films/vista100.film",
+      "sha256": "04f2f55fb4ad3ce27dfcbf23d10eda5a15defc3580a6d3a9545b3131ba88a923"
+    },
+    {
+      "path": "app/src/main/assets/films/vista200.film",
+      "sha256": "43fdf282c2495064e82935e973e0eac0ab9ec7b65aaa4a4d904b40108115b73d"
+    }
+  ],
+  "notes": "Profile tuning snapshot references the restored Android Priority 5 baseline. Java engine files are the Windows standalone port and are locally adapted for desktop rendering and fine/medium-only grain."
+}
