@@ -1,0 +1,43 @@
+# Darkroom for Windows — Standalone desktop build
+
+This is a portable Windows x64 application for Sony A7 (ILCE-7) JPEG and supported RAW files. It uses a bundled Java 17 runtime and the bundled `dcraw.exe` decoder. **The user does not need Python or Java installed.** Extract the release folder and run `Darkroom\Darkroom.exe`.
+
+The built-in catalogue contains the 30 restored Priority 5 profiles from `muzsielod/Darkroom_testing` at baseline commit `91766016fb1d5f7dbbd158f02e2d70aa18179ee3`: 18 colour, 8 conventional black-and-white and 4 spectral/IR looks. The IR looks are RGB-derived simulations from the rendered input; they cannot reconstruct physical NIR information absent from a normal JPEG.
+
+## Grain
+
+The desktop renderer intentionally uses **two grain scales only**: fine pixel-scale noise plus one bounded medium-scale lattice. There is no coarse grain field. The medium lattice is capped at 12 pixels and contributes less than the fine texture. This is intended to avoid the broad, blocky grain patches seen in the earlier three-scale PC build.
+
+## Use
+
+1. Extract the complete `Darkroom-Windows` folder.
+2. Open `Darkroom\Darkroom.exe`.
+3. Add JPEG or supported RAW photos by drag-and-drop or **Add photos**.
+4. Choose a film for each row, or select a film and click **Apply to all**.
+5. Choose an existing output folder and click **Develop**.
+
+Existing files are never overwritten. A numbered suffix is added when an output name already exists. Select one or more photos using the same film and click **Film settings** to adjust highlight tone, shadow tone, grain, detail, halation, contrast, saturation and highlight rolloff. Settings are held for the current queue only.
+
+**Auto white balance for all** applies to the current queue and photos added later. A per-photo checkbox can override it. Auto white balance starts off at each launch. For RAW files, the decoder uses the sensor data; for JPEG files, the app estimates a cast from the rendered image. This estimate can be wrong in strongly coloured scenes.
+
+## RAW support
+
+The bundled dcraw decoder supports Sony A7 ARW and many older RAW encodings. The supported extensions in this build are ARW, DNG, NEF, CR2 and RAF. Newer RAW encodings (including some CR3 files) are not guaranteed. RAW is demosaiced to 8-bit sRGB before the film rendering stage; the result can differ from the camera JPEG. RAW failures are reported per file and do not stop the rest of the batch.
+
+## Output and limitations
+
+The desktop app exports full-resolution JPEGs. It preserves selected capture/GPS EXIF fields for JPEG inputs, normalizes orientation and writes film settings to metadata. It does not copy all camera-specific EXIF, thumbnails or RAW metadata. JPEG decoding, RAW demosaicing, white balance and JPEG encoding differ from the camera pipeline, so output is not promised to be pixel-identical to the camera.
+
+The desktop engine is a standalone Java implementation adapted from the camera film-processing stages and profile format. It includes spectral classification, channel mixing, film-specific hue response, monochrome sensitivity, detail, tone curves, halation and fine/medium grain. It is not a byte-for-byte port of Android bitmap decoding or JPEG encoding.
+
+## Build and tests
+
+The release folder already contains `Darkroom.exe`, the Java 17 runtime, the compiled application and `dcraw.exe`. No local runtime setup is needed to run it.
+
+For source rebuilds, use Windows x64 JDK 17 and the pinned decoder/source archives described in `build.ps1`. Run `desktop\build.ps1` with the required paths; it verifies the local source/profile snapshot, compiles the app, runs the Java test suite and produces a portable app image and ZIP. The source archive bundled with the release includes the full application source, tests, profiles and license texts.
+
+The test suite checks all 30 profiles, spectral parsing and monochrome output, per-file JPEG export, EXIF orientation, metadata writing, RAW decoder errors, GUI interactions, and deterministic fine/medium-grain output. A real Sony ARW sample is optional for the additional RAW test.
+
+## Licences
+
+Darkroom is GPL-2.0-or-later; source and licence are included. The bundled dcraw build and source are also included with notices. The bundled Java runtime contains its own legal notices.

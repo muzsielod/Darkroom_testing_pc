@@ -1,35 +1,38 @@
-name: Build Darkroom PC for Windows
+name: Build portable Darkroom for Windows
 
 on:
   push:
+    branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  windows-build:
-    runs-on: windows-latest
+  build-windows:
+    runs-on: windows-2022
     steps:
-      - name: Checkout
+      - name: Check out source
         uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
-          python-version: '3.11'
-          architecture: 'x64'
-      - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          python -m pip install -r requirements-dev.txt
-      - name: Run tests
-        run: python -m pytest -q
-      - name: Build Windows application
-        run: python -m PyInstaller --noconfirm --clean DarkroomPC.spec
-      - name: Package application
+          distribution: temurin
+          java-version: '17'
+
+      - name: Compile, test and package portable app
         shell: pwsh
-        run: Compress-Archive -Path dist/DarkroomPC/* -DestinationPath DarkroomPC-Windows-x64.zip
-      - name: Upload Windows build
+        run: |
+          $output = Join-Path $env:RUNNER_TEMP 'darkroom-output'
+          .\desktop\build-github.ps1 -Output $output
+
+      - name: Upload portable Windows app
         uses: actions/upload-artifact@v4
         with:
-          name: DarkroomPC-Windows-x64
-          path: DarkroomPC-Windows-x64.zip
+          name: Darkroom-Windows-0.3.0
+          path: ${{ runner.temp }}\darkroom-output\Darkroom-Windows.zip
           if-no-files-found: error
+          retention-days: 30

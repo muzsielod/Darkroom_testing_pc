@@ -1,9 +1,12 @@
-.venv/
-venv/
-__pycache__/
-.pytest_cache/
-*.py[cod]
+# Build outputs
+artifacts/
 build/
-dist/
-*.spec.bak
-DarkroomPC-Windows-x64.zip
+*.class
+*.log
+
+# IDE/user files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

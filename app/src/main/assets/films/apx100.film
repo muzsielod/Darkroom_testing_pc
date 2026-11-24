@@ -1,0 +1,16 @@
+name=AgfaPhoto APX 100
+description=Neutral monochrome, fine grain
+profileRevision=1
+contrast=1.08
+highlightRolloff=22
+black=0.018
+white=1.0
+sat=0.0
+grain=0.3
+grainSize=1
+toneToe=0.004
+toneShoulder=0.25
+bw=true
+bwRed=0.32
+bwGreen=0.57
+bwBlue=0.11
