@@ -84,6 +84,8 @@ $tests = @(Get-ChildItem (Join-Path $PSScriptRoot 'test') -Recurse -Filter '*.ja
 if ($LASTEXITCODE -ne 0) { throw 'Test compilation failed' }
 & $java '-Djava.awt.headless=true' '-Xmx2g' -cp "$classes;$testClasses" org.darkroom.desktop.DesktopTest
 if ($LASTEXITCODE -ne 0) { throw 'Desktop tests failed' }
+& $java '-Xmx2g' -cp "$classes;$testClasses" org.darkroom.desktop.GuiTest
+if ($LASTEXITCODE -ne 0) { throw 'Desktop GUI tests failed' }
 
 & $jpackage --type app-image --name Darkroom --input $input --dest $Output --main-jar darkroom-desktop.jar `
     --main-class org.darkroom.desktop.DarkroomDesktop --icon $icon `

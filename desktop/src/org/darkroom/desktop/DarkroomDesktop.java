@@ -6,6 +6,11 @@ import org.darkroom.DevelopSettings;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
+import java.awt.Color;
+import java.awt.Dimension;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.datatransfer.DataFlavor;
 import java.io.File;
 import java.io.IOException;
@@ -15,6 +20,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.prefs.Preferences;
+import java.awt.image.BufferedImage;
 import javax.swing.*;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableColumn;
@@ -26,6 +32,16 @@ public final class DarkroomDesktop extends JFrame {
     private final List<Row> rows = new ArrayList<>();
     private final Model model = new Model();
     private final JTable table = new JTable(model);
+    private final JScrollPane tableScroll = new JScrollPane(table);
+    private final JPanel centerHost = new JPanel(new BorderLayout());
+    private final PreviewCard originalPreview = new PreviewCard("ORIGINAL");
+    private final PreviewCard filmPreview = new PreviewCard("FILM LOOK");
+    private final JSplitPane previewStack = new JSplitPane(JSplitPane.VERTICAL_SPLIT, originalPreview, filmPreview);
+    private final JSplitPane workspace = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
+    private final JButton previewToggle = new JButton("Show preview");
+    private SwingWorker<Processor.PreviewImages, Void> previewWorker;
+    private int previewGeneration;
+    private boolean previewVisible;
     private final JComboBox<FilmStock> batchFilm = new JComboBox<>();
     private final JCheckBox batchWhiteBalance = new JCheckBox("Auto white balance for all");
     private final JTextField output = new JTextField(32);
@@ -102,13 +118,18 @@ public final class DarkroomDesktop extends JFrame {
             FilmStock film = (FilmStock) batchFilm.getSelectedItem();
             for (Row row : rows) row.setFilm(film);
             model.fireTableDataChanged();
+            refreshPreview();
         });
         addButton(top, "Film settings", this::editSettings);
+        previewToggle.addActionListener(e -> togglePreview(!previewVisible));
+        top.add(previewToggle);
+        controls.add(previewToggle);
         batchWhiteBalance.setToolTipText("Apply automatic white balance to all photos and newly added photos");
         batchWhiteBalance.addActionListener(e -> {
             if (table.isEditing() && !table.getCellEditor().stopCellEditing()) return;
             for (Row row : rows) row.autoWhiteBalance = batchWhiteBalance.isSelected();
             model.fireTableDataChanged();
+            refreshPreview();
         });
         top.add(batchWhiteBalance);
         controls.add(batchWhiteBalance);
@@ -136,9 +157,17 @@ public final class DarkroomDesktop extends JFrame {
             }
         };
         table.setTransferHandler(drop);
-        JScrollPane pane = new JScrollPane(table);
-        pane.setTransferHandler(drop);
-        add(pane, BorderLayout.CENTER);
+        tableScroll.setTransferHandler(drop);
+        workspace.setResizeWeight(0.48);
+        workspace.setDividerLocation(0.48);
+        workspace.setContinuousLayout(true);
+        previewStack.setResizeWeight(0.5);
+        previewStack.setDividerLocation(0.5);
+        centerHost.add(tableScroll, BorderLayout.CENTER);
+        add(centerHost, BorderLayout.CENTER);
+        table.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) refreshPreview();
+        });
 
         JPanel bottom = new JPanel();
         bottom.setLayout(new BoxLayout(bottom, BoxLayout.Y_AXIS));
@@ -159,6 +188,212 @@ public final class DarkroomDesktop extends JFrame {
         bottom.add(status);
         add(bottom, BorderLayout.SOUTH);
         controls.add(table);
+    }
+
+    private void togglePreview(boolean visible) {
+        if (previewVisible == visible) return;
+        previewVisible = visible;
+        centerHost.removeAll();
+        if (visible) {
+            centerHost.remove(tableScroll);
+            workspace.setLeftComponent(tableScroll);
+            workspace.setRightComponent(previewStack);
+            centerHost.add(workspace, BorderLayout.CENTER);
+            SwingUtilities.invokeLater(() -> {
+                workspace.setDividerLocation(0.48);
+                previewStack.setDividerLocation(0.5);
+            });
+            previewToggle.setText("Hide preview");
+            refreshPreview();
+        } else {
+            previewGeneration++;
+            cancelPreview();
+            centerHost.remove(workspace);
+            workspace.setLeftComponent(null);
+            workspace.setRightComponent(null);
+            centerHost.add(tableScroll, BorderLayout.CENTER);
+            previewToggle.setText("Show preview");
+        }
+        centerHost.revalidate();
+        centerHost.repaint();
+    }
+
+    private void refreshPreview() {
+        if (!previewVisible) return;
+        int viewRow = table.getSelectedRow();
+        if (viewRow < 0 && table.getRowCount() > 0) viewRow = 0;
+        if (viewRow < 0 || viewRow >= table.getRowCount()) {
+            cancelPreview();
+            originalPreview.setImage(null, "Add or select a photograph");
+            filmPreview.setImage(null, "The developed preview will appear here");
+            return;
+        }
+        final Row row = rows.get(table.convertRowIndexToModel(viewRow));
+        final FilmStock selectedFilm = row.film;
+        final DevelopSettings selectedSettings = FilmSettings.copy(row.settings);
+        final boolean autoWhiteBalance = row.autoWhiteBalance;
+        final Path selectedPath = row.path;
+        final int generation = ++previewGeneration;
+        cancelPreview();
+        originalPreview.setTitle("ORIGINAL — " + selectedPath.getFileName());
+        filmPreview.setTitle("FILM LOOK — " + selectedFilm.name);
+        originalPreview.setImage(null, "Loading original preview…");
+        filmPreview.setImage(null, "Rendering " + selectedFilm.name + "…");
+        final Path selectedDecoder = decoder;
+        previewWorker = new SwingWorker<Processor.PreviewImages, Void>() {
+            protected Processor.PreviewImages doInBackground() throws Exception {
+                return Processor.preview(selectedPath, selectedFilm, selectedSettings,
+                    selectedDecoder, autoWhiteBalance, 1400);
+            }
+            protected void done() {
+                if (generation != previewGeneration || isCancelled() || !previewVisible) return;
+                try {
+                    Processor.PreviewImages images = get();
+                    originalPreview.setImage(images.original, null);
+                    filmPreview.setImage(images.developed, null);
+                    status.setText("Preview: " + selectedPath.getFileName() + " — " + selectedFilm.name);
+                } catch (java.util.concurrent.CancellationException ignored) {
+                } catch (Exception ex) {
+                    Throwable cause = ex.getCause() == null ? ex : ex.getCause();
+                    originalPreview.setImage(null, "Could not load preview");
+                    filmPreview.setImage(null, cause.getMessage());
+                    status.setText("Preview error: " + cause.getMessage());
+                }
+            }
+        };
+        previewWorker.execute();
+    }
+
+    private void cancelPreview() {
+        if (previewWorker != null && !previewWorker.isDone()) previewWorker.cancel(true);
+        previewWorker = null;
+    }
+
+    private static final class PreviewCard extends JPanel {
+        private final JLabel title = new JLabel();
+        private final JLabel message = new JLabel(" ", SwingConstants.CENTER);
+        private final ImageCanvas canvas = new ImageCanvas();
+        private final java.util.Map<Integer, JToggleButton> zoomButtons = new java.util.LinkedHashMap<>();
+
+        PreviewCard(String heading) {
+            super(new BorderLayout(4, 4));
+            setBorder(BorderFactory.createEmptyBorder(4, 4, 4, 4));
+            title.setText(heading);
+            title.setFont(title.getFont().deriveFont(java.awt.Font.BOLD, 12f));
+            title.setBorder(BorderFactory.createEmptyBorder(2, 4, 2, 4));
+            JPanel header = new JPanel(new BorderLayout(6, 0));
+            header.add(title, BorderLayout.CENTER);
+            JPanel zoomBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 2, 0));
+            ButtonGroup zoomGroup = new ButtonGroup();
+            addZoomButton(zoomBar, zoomGroup, "Fit", 0);
+            addZoomButton(zoomBar, zoomGroup, "1:1", 1);
+            addZoomButton(zoomBar, zoomGroup, "1:2", 2);
+            addZoomButton(zoomBar, zoomGroup, "1:4", 4);
+            zoomButtons.get(0).setSelected(true);
+            header.add(zoomBar, BorderLayout.EAST);
+            message.setForeground(new Color(190, 190, 190));
+            message.setFont(message.getFont().deriveFont(11f));
+            add(header, BorderLayout.NORTH);
+            add(canvas, BorderLayout.CENTER);
+            add(message, BorderLayout.SOUTH);
+            setMinimumSize(new Dimension(220, 140));
+        }
+        private void addZoomButton(JPanel bar, ButtonGroup group, String label, int denominator) {
+            JToggleButton button = new JToggleButton(label);
+            button.setMargin(new java.awt.Insets(2, 7, 2, 7));
+            button.setFocusable(false);
+            button.setToolTipText(denominator == 0 ? "Fit the whole preview in this panel"
+                : "Display at 1:" + denominator + " scale (relative to the rendered preview)");
+            button.addActionListener(e -> canvas.setZoomDenominator(denominator));
+            group.add(button);
+            bar.add(button);
+            zoomButtons.put(denominator, button);
+        }
+        void setTitle(String value) { title.setText(value); }
+        void setImage(BufferedImage image, String text) {
+            canvas.setImage(image);
+            message.setText(text == null ? " " : text);
+        }
+        int getZoomDenominator() { return canvas.getZoomDenominator(); }
+        JToggleButton getZoomButton(int denominator) { return zoomButtons.get(denominator); }
+    }
+
+    private static final class ImageCanvas extends JPanel {
+        private BufferedImage image;
+        // 0 means fit-to-panel; otherwise the preview is shown at 1/denominator scale.
+        private int zoomDenominator;
+        private double panX, panY;
+        private java.awt.Point dragOrigin;
+        private double dragPanX, dragPanY;
+
+        ImageCanvas() {
+            setOpaque(true);
+            setBackground(new Color(31, 34, 38));
+            setPreferredSize(new Dimension(440, 260));
+            setMinimumSize(new Dimension(180, 110));
+            setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.HAND_CURSOR));
+            java.awt.event.MouseAdapter pan = new java.awt.event.MouseAdapter() {
+                public void mousePressed(java.awt.event.MouseEvent e) {
+                    if (image == null || !isZoomedBeyondFit()) return;
+                    dragOrigin = e.getPoint(); dragPanX = panX; dragPanY = panY;
+                }
+                public void mouseDragged(java.awt.event.MouseEvent e) {
+                    if (dragOrigin == null) return;
+                    panX = dragPanX + e.getX() - dragOrigin.x;
+                    panY = dragPanY + e.getY() - dragOrigin.y;
+                    clampPan(); repaint();
+                }
+                public void mouseReleased(java.awt.event.MouseEvent e) { dragOrigin = null; }
+            };
+            addMouseListener(pan);
+            addMouseMotionListener(pan);
+        }
+        void setImage(BufferedImage value) { image = value; panX = 0; panY = 0; repaint(); }
+        void setZoomDenominator(int denominator) {
+            if (denominator != 0 && denominator != 1 && denominator != 2 && denominator != 4)
+                throw new IllegalArgumentException("Zoom must be Fit, 1:1, 1:2 or 1:4");
+            zoomDenominator = denominator; panX = 0; panY = 0; repaint();
+        }
+        int getZoomDenominator() { return zoomDenominator; }
+        private double fitScale() {
+            if (image == null || getWidth() <= 0 || getHeight() <= 0) return 1.0;
+            return Math.min(getWidth() / (double) image.getWidth(), getHeight() / (double) image.getHeight());
+        }
+        private double displayScale() { return zoomDenominator == 0 ? fitScale() : 1.0 / zoomDenominator; }
+        private boolean isZoomedBeyondFit() {
+            return image != null && displayScale() > fitScale() + 0.0001;
+        }
+        private void clampPan() {
+            if (image == null) { panX = panY = 0; return; }
+            double width = image.getWidth() * displayScale(), height = image.getHeight() * displayScale();
+            if (width <= getWidth()) panX = 0;
+            else {
+                double horizontalOverflow = (width - getWidth()) / 2.0;
+                panX = Math.max(-horizontalOverflow, Math.min(horizontalOverflow, panX));
+            }
+            if (height <= getHeight()) panY = 0;
+            else {
+                double verticalOverflow = (height - getHeight()) / 2.0;
+                panY = Math.max(-verticalOverflow, Math.min(verticalOverflow, panY));
+            }
+        }
+        protected void paintComponent(Graphics graphics) {
+            super.paintComponent(graphics);
+            Graphics2D g = (Graphics2D) graphics.create();
+            try {
+                g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+                g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+                g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                if (image == null) return;
+                clampPan();
+                double scale = displayScale();
+                int width = Math.max(1, (int) Math.round(image.getWidth() * scale));
+                int height = Math.max(1, (int) Math.round(image.getHeight() * scale));
+                int x = (getWidth() - width) / 2 + (int) Math.round(panX);
+                int y = (getHeight() - height) / 2 + (int) Math.round(panY);
+                g.drawImage(image, x, y, width, height, null);
+            } finally { g.dispose(); }
+        }
     }
 
     private void addButton(JPanel panel, String label, Runnable action) {
@@ -199,6 +434,7 @@ public final class DarkroomDesktop extends JFrame {
             else row.setFilm(films.get(0));
         }
         model.fireTableDataChanged();
+        refreshPreview();
     }
 
     private static final class FilmRenderer extends DefaultListCellRenderer {
@@ -222,12 +458,18 @@ public final class DarkroomDesktop extends JFrame {
             if (!present) { rows.add(new Row(path, (FilmStock) batchFilm.getSelectedItem(), batchWhiteBalance.isSelected())); added++; }
         }
         model.fireTableDataChanged();
+        if (added > 0 && table.getSelectedRow() < 0 && table.getRowCount() > 0) {
+            table.setRowSelectionInterval(0, 0);
+        }
         status.setText("Added " + added + " photo(s)." + (rejected > 0 ? " Unsupported or non-file items: " + rejected : ""));
+        refreshPreview();
     }
     private void removeSelected() {
         int[] selected = table.getSelectedRows();
         for (int i = selected.length - 1; i >= 0; i--) rows.remove(table.convertRowIndexToModel(selected[i]));
         model.fireTableDataChanged();
+        if (table.getRowCount() > 0) table.setRowSelectionInterval(0, 0);
+        else refreshPreview();
     }
     private void chooseOutput() {
         JFileChooser chooser = new JFileChooser(output.getText());
@@ -300,6 +542,8 @@ public final class DarkroomDesktop extends JFrame {
     }
     private void start() {
         if (table.isEditing() && !table.getCellEditor().stopCellEditing()) return;
+        previewGeneration++;
+        cancelPreview();
         if (rows.isEmpty()) { JOptionPane.showMessageDialog(this, "Add at least one photo."); return; }
         final Path folder;
         try {
@@ -364,6 +608,7 @@ public final class DarkroomDesktop extends JFrame {
             else if (col == 3 && value instanceof Boolean) rows.get(row).autoWhiteBalance = (Boolean) value;
             else return;
             fireTableRowsUpdated(row, row);
+            SwingUtilities.invokeLater(() -> refreshPreview());
         }
     }
     public static void main(String[] args) {

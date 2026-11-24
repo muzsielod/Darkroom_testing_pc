@@ -5,7 +5,7 @@ where git >nul 2>nul || (echo Git for Windows is required. & pause & exit /b 1)
 
 git init -b main || exit /b 1
 git add . || exit /b 1
-git commit -m "Add Darkroom Windows standalone application v0.3.0"
+git commit -m "Add Darkroom Windows standalone application v0.4.0"
 if errorlevel 1 (
   echo Commit failed. Check that git user.name and user.email are configured.
   pause

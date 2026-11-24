@@ -109,6 +109,95 @@ final class Processor {
         throw new IOException("No free output filename for " + name);
     }
 
+    static final class PreviewImages {
+        final BufferedImage original;
+        final BufferedImage developed;
+        PreviewImages(BufferedImage original, BufferedImage developed) {
+            this.original = original;
+            this.developed = developed;
+        }
+    }
+
+    /**
+     * Render a screen-sized preview using the same FilmLook engine and settings as export.
+     * The source is downscaled only for preview, so the UI stays responsive with A7 files.
+     */
+    static PreviewImages preview(Path source, FilmStock stock, DevelopSettings settings,
+            Path decoder, boolean autoWhiteBalance, int maxSide) throws IOException, InterruptedException {
+        if (!Files.isRegularFile(source)) throw new IOException("Cannot read photo: " + source);
+        String name = source.getFileName().toString();
+        String extension = name.substring(name.lastIndexOf('.') + 1).toLowerCase(Locale.ROOT);
+        BufferedImage decoded;
+        if (extension.equals("jpg") || extension.equals("jpeg")) {
+            decoded = ImageIO.read(source.toFile());
+            if (decoded == null) throw new IOException("Cannot decode JPEG: " + name);
+            decoded = orient(decoded, jpegOrientation(source));
+        } else {
+            decoded = RawDecoder.decode(decoder, source, autoWhiteBalance);
+        }
+        if (autoWhiteBalance && (extension.equals("jpg") || extension.equals("jpeg"))) {
+            AutoWhiteBalance.apply(decoded);
+        }
+        BufferedImage original = fitPreview(decoded, maxSide);
+        if (original != decoded) decoded.flush();
+
+        int width = original.getWidth(), height = original.getHeight();
+        int[] allPixels = original.getRGB(0, 0, width, height, null, 0, width);
+        int seed = (name + "-" + stock.id).hashCode();
+        FilmLook look = new FilmLook(stock, settings, seed, width, height);
+        if (look.wantsGlow()) {
+            int sample = 1;
+            while (Math.max(width, height) / sample > 800) sample <<= 1;
+            int glowWidth = (width + sample - 1) / sample;
+            int glowHeight = (height + sample - 1) / sample;
+            int[] glow = new int[glowWidth * glowHeight];
+            for (int y = 0; y < glowHeight; y++) {
+                int sy = Math.min(y * sample, height - 1);
+                for (int x = 0; x < glowWidth; x++) {
+                    glow[y * glowWidth + x] = allPixels[sy * width + Math.min(x * sample, width - 1)];
+                }
+            }
+            look.setGlow(glow, glowWidth, glowHeight);
+        }
+
+        BufferedImage developed = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
+        int stripRows = Math.max(8, Math.min(32, 100000 / Math.max(1, width))) & ~1;
+        int margin = look.margin();
+        for (int y = 0; y < height; y += stripRows) {
+            if (Thread.currentThread().isInterrupted()) throw new InterruptedException("Preview cancelled");
+            int rows = Math.min(stripRows, height - y);
+            int top = Math.max(0, y - margin);
+            int bottom = Math.min(height, y + rows + margin);
+            int[] input = new int[width * (bottom - top)];
+            System.arraycopy(allPixels, top * width, input, 0, input.length);
+            int[] output = new int[width * rows];
+            look.process(input, width, bottom - top, y - top, rows, output, y);
+            developed.setRGB(0, y, width, rows, output, 0, width);
+        }
+        return new PreviewImages(original, developed);
+    }
+
+    private static BufferedImage fitPreview(BufferedImage source, int maxSide) {
+        int width = source.getWidth(), height = source.getHeight();
+        int longest = Math.max(width, height);
+        if (longest <= maxSide) return source;
+        double scale = maxSide / (double) longest;
+        int targetWidth = Math.max(1, (int) Math.round(width * scale));
+        int targetHeight = Math.max(1, (int) Math.round(height * scale));
+        BufferedImage target = new BufferedImage(targetWidth, targetHeight, BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics2D graphics = target.createGraphics();
+        try {
+            graphics.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION,
+                java.awt.RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            graphics.setRenderingHint(java.awt.RenderingHints.KEY_RENDERING,
+                java.awt.RenderingHints.VALUE_RENDER_QUALITY);
+            graphics.drawImage(source, 0, 0, targetWidth, targetHeight, null);
+        } finally {
+            graphics.dispose();
+        }
+        return target;
+    }
+
     private static int jpegOrientation(Path path) throws IOException {
         try (DataInputStream in = new DataInputStream(new BufferedInputStream(Files.newInputStream(path)))) {
             if (in.readUnsignedShort() != 0xffd8) return 1;

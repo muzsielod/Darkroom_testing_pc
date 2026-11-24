@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.0 — 2026-11-24
+
+- Added independent zoom controls to both Original and Film Look preview panes: Fit, 1:1, 1:2 and 1:4.
+- Added drag-to-pan for enlarged previews, with bounded movement so the image cannot be lost outside the preview area.
+- Kept the photo table-first layout and optional preview workspace unchanged.
+- Added GUI tests for zoom mode selection on both panes and exact display scale at 1:1, 1:2 and 1:4.
+
+## 0.4.0 — 2026-11-24
+
+- Added an optional, resizable preview workspace to the existing Windows desktop layout. The table-first view remains the default and is available at any time with Show/Hide preview.
+- Added stacked Original and Film Look preview panels with image-fit scaling and adaptive rendering on window resize.
+- Added asynchronous preview decoding/rendering for JPEG and supported RAW inputs; changing the selected image, film profile, custom film settings or per-photo auto white balance refreshes the preview.
+- Preview rendering uses the same `FilmLook` engine and selected per-photo settings as export, with a 1400 px maximum preview edge to limit memory use and keep UI interaction responsive.
+- Added automated preview-engine tests and GUI toggle coverage.
+
+
 ## 0.3.0 — 2026-11-24
 
 - Repackaged as a portable Windows application with an included Java 17 runtime; no Python or separately installed Java is required on the target PC.

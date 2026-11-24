@@ -32,7 +32,7 @@ jobs:
       - name: Upload portable Windows app
         uses: actions/upload-artifact@v4
         with:
-          name: Darkroom-Windows-0.3.0
+          name: Darkroom-Windows-0.5.0
           path: ${{ runner.temp }}\darkroom-output\Darkroom-Windows.zip
           if-no-files-found: error
           retention-days: 30

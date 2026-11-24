@@ -101,6 +101,46 @@ public class GuiTest {
                     ((JTextField) field(frame, "output")).setText(dir.toString());
                     frame.setVisible(true);
                     table.setRowSelectionInterval(0, 0);
+                    JButton previewButton = button(frame, "Show preview");
+                    if (previewButton == null) throw new AssertionError("preview toggle missing");
+                    previewButton.doClick();
+                    if (!Boolean.TRUE.equals(field(frame, "previewVisible")))
+                        throw new AssertionError("preview workspace did not open");
+                    Object originalCard = field(frame, "originalPreview");
+                    Object filmCard = field(frame, "filmPreview");
+                    Method getZoomButton = originalCard.getClass().getDeclaredMethod("getZoomButton", int.class);
+                    Method getZoom = originalCard.getClass().getDeclaredMethod("getZoomDenominator");
+                    getZoomButton.setAccessible(true); getZoom.setAccessible(true);
+                    for (int denominator : new int[] {1, 2, 4, 0}) {
+                        JToggleButton zoom = (JToggleButton) getZoomButton.invoke(originalCard, denominator);
+                        if (zoom == null) throw new AssertionError("missing original preview zoom control: " + denominator);
+                        zoom.doClick();
+                        if (((Integer) getZoom.invoke(originalCard)) != denominator)
+                            throw new AssertionError("original preview zoom selection failed: " + denominator);
+                    }
+                    Object filmZoomButton = getZoomButton.invoke(filmCard, 2);
+                    ((JToggleButton) filmZoomButton).doClick();
+                    if (((Integer) getZoom.invoke(filmCard)) != 2)
+                        throw new AssertionError("film preview 1:2 zoom selection failed");
+                    Object canvas = field(originalCard, "canvas");
+                    Method setImage = canvas.getClass().getDeclaredMethod("setImage", BufferedImage.class);
+                    Method setSize = canvas.getClass().getMethod("setSize", int.class, int.class);
+                    Method setZoom = canvas.getClass().getDeclaredMethod("setZoomDenominator", int.class);
+                    Method displayScale = canvas.getClass().getDeclaredMethod("displayScale");
+                    setImage.setAccessible(true); setZoom.setAccessible(true); displayScale.setAccessible(true);
+                    setSize.invoke(canvas, 100, 50);
+                    setImage.invoke(canvas, new BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB));
+                    double[] expectedScales = {1.0, 0.5, 0.25, 0.5};
+                    int[] zoomModes = {1, 2, 4, 0};
+                    for (int i = 0; i < zoomModes.length; i++) {
+                        setZoom.invoke(canvas, zoomModes[i]);
+                        double actualScale = (Double) displayScale.invoke(canvas);
+                        if (Math.abs(actualScale - expectedScales[i]) > 0.000001)
+                            throw new AssertionError("preview zoom scale incorrect for mode " + zoomModes[i] + ": " + actualScale);
+                    }
+                    button(frame, "Hide preview").doClick();
+                    if (Boolean.TRUE.equals(field(frame, "previewVisible")))
+                        throw new AssertionError("preview workspace did not close");
                     Timer timer = new Timer(300, event -> {
                         for (Window window : Window.getWindows()) {
                             if (!(window instanceof JDialog) || !window.isShowing()) continue;

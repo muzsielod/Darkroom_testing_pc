@@ -71,6 +71,15 @@ public class DesktopTest {
             Path input = temp.resolve("sample.jpg");
             ImageIO.write(photo, "jpeg", input.toFile());
             byte[] original = Files.readAllBytes(input);
+            FilmStock previewStock = films.stream().filter(f -> f.id.equals("ultramax400")).findFirst().orElseThrow();
+            Processor.PreviewImages preview = Processor.preview(input, previewStock,
+                DevelopSettings.forStock(previewStock), temp.resolve("missing.exe"), false, 120);
+            check(preview.original.getWidth() == 80 && preview.original.getHeight() == 60,
+                "small JPEG preview retains source dimensions");
+            check(preview.developed.getWidth() == 80 && preview.developed.getHeight() == 60,
+                "film preview keeps original preview geometry");
+            check(preview.original.getRGB(40, 30) != preview.developed.getRGB(40, 30),
+                "preview applies selected film look");
             for (FilmStock film : films) {
                 Path result = Processor.develop(input, film, DevelopSettings.forStock(film), temp, temp.resolve("missing.exe"));
                 BufferedImage img = ImageIO.read(result.toFile());
