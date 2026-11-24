@@ -1,0 +1,35 @@
+name: Build Darkroom PC for Windows
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          architecture: 'x64'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-dev.txt
+      - name: Run tests
+        run: python -m pytest -q
+      - name: Build Windows application
+        run: python -m PyInstaller --noconfirm --clean DarkroomPC.spec
+      - name: Package application
+        shell: pwsh
+        run: Compress-Archive -Path dist/DarkroomPC/* -DestinationPath DarkroomPC-Windows-x64.zip
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: DarkroomPC-Windows-x64
+          path: DarkroomPC-Windows-x64.zip
+          if-no-files-found: error

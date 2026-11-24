@@ -1,0 +1,1591 @@
+{
+  "source": "muzsielod/Darkroom_testing main/app/src/main/assets/films (30 built-in profiles; restored Priority 5 baseline)",
+  "source_commit": "91766016fb1d5f7dbbd158f02e2d70aa18179ee3",
+  "hue_order": [
+    "red",
+    "orange",
+    "yellow",
+    "green",
+    "cyan",
+    "blue",
+    "purple",
+    "magenta"
+  ],
+  "profiles": [
+    {
+      "id": "acros100ii",
+      "name": "Fujifilm Neopan Acros 100 II",
+      "category": "Black & White",
+      "description": "Smooth black and white with fine grain",
+      "bw": true,
+      "contrast": 1.05,
+      "highlightRolloff": 28,
+      "black": 0.018,
+      "white": 1.0,
+      "sat": 0.0,
+      "grain": 0.16,
+      "grainSize": 1,
+      "bwWeights": [
+        0.3,
+        0.59,
+        0.11
+      ],
+      "toneToe": 0.012,
+      "toneShoulder": 0.34
+    },
+    {
+      "id": "apx100",
+      "name": "AgfaPhoto APX 100",
+      "category": "Black & White",
+      "description": "Neutral monochrome, fine grain",
+      "bw": true,
+      "contrast": 1.08,
+      "highlightRolloff": 22,
+      "black": 0.018,
+      "white": 1.0,
+      "sat": 0.0,
+      "grain": 0.3,
+      "grainSize": 1,
+      "bwWeights": [
+        0.32,
+        0.57,
+        0.11
+      ],
+      "toneToe": 0.004,
+      "toneShoulder": 0.25
+    },
+    {
+      "id": "cine400d",
+      "name": "CineStill 400D",
+      "category": "Colour",
+      "description": "Daylight colour, soft highlights and glow",
+      "contrast": 0.97,
+      "highlightRolloff": 32,
+      "black": 0.025,
+      "white": 0.99,
+      "sat": 0.99,
+      "gamma": [
+        0.985,
+        1.0,
+        1.01
+      ],
+      "shadow": [
+        0.0,
+        0.0,
+        0.008
+      ],
+      "high": [
+        0.01,
+        0.004,
+        -0.004
+      ],
+      "mix": [
+        0.02,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "satHigh": -0.15,
+      "grain": 0.32,
+      "grainSize": 1,
+      "grainColor": 0.35,
+      "halation": 0.42,
+      "halationRadius": 0.04,
+      "halationColor": [
+        1.0,
+        0.3,
+        0.1
+      ],
+      "halationThreshold": 0.71,
+      "halationSoftness": 0.2,
+      "halationBloom": 0.32,
+      "toneToe": 0.032,
+      "toneShoulder": 0.4,
+      "hueSat": [
+        0.01,
+        0.03,
+        0.02,
+        -0.02,
+        0.01,
+        0.01,
+        0,
+        0
+      ],
+      "hueShift": [
+        0,
+        1.0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cine800t",
+      "name": "CineStill 800T",
+      "category": "Colour",
+      "description": "Cool cinematic colour, warm lights",
+      "contrast": 1.02,
+      "highlightRolloff": 28,
+      "black": 0.022,
+      "white": 0.99,
+      "sat": 0.96,
+      "gamma": [
+        1.08,
+        1.0,
+        0.94
+      ],
+      "shadow": [
+        0.0,
+        0.004,
+        0.012
+      ],
+      "high": [
+        0.006,
+        0.002,
+        0.0
+      ],
+      "mix": [
+        0,
+        0,
+        0.03,
+        0,
+        0,
+        0.04
+      ],
+      "satShadow": 0.1,
+      "satHigh": -0.25,
+      "grain": 0.68,
+      "grainSize": 2,
+      "grainFloor": 0.2,
+      "grainColor": 0.45,
+      "halation": 0.58,
+      "halationRadius": 0.046,
+      "halationColor": [
+        1.0,
+        0.25,
+        0.08
+      ],
+      "halationThreshold": 0.56,
+      "halationSoftness": 0.23,
+      "halationBloom": 0.55,
+      "toneToe": 0.02,
+      "toneShoulder": 0.4,
+      "hueSat": [
+        0.03,
+        0.06,
+        -0.03,
+        -0.07,
+        0.05,
+        0.05,
+        0.02,
+        0
+      ],
+      "hueShift": [
+        0,
+        1.5,
+        0,
+        1.0,
+        0,
+        -2.0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "colorplus200",
+      "name": "Kodak ColorPlus 200",
+      "category": "Colour",
+      "description": "Warm, natural colour and soft highlights",
+      "contrast": 1.02,
+      "highlightRolloff": 27,
+      "black": 0.025,
+      "white": 0.99,
+      "sat": 1.0,
+      "gamma": [
+        0.99,
+        1.0,
+        1.02
+      ],
+      "shadow": [
+        0.004,
+        0.003,
+        0.002
+      ],
+      "high": [
+        0.008,
+        0.004,
+        -0.006
+      ],
+      "mix": [
+        0.03,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "satHigh": -0.15,
+      "grain": 0.4,
+      "grainSize": 1,
+      "grainColor": 0.4,
+      "halation": 0.18,
+      "halationRadius": 0.03,
+      "halationColor": [
+        1.0,
+        0.4,
+        0.12
+      ],
+      "halationThreshold": 0.72,
+      "halationSoftness": 0.19,
+      "halationBloom": 0.22,
+      "toneToe": 0.015,
+      "toneShoulder": 0.29,
+      "hueSat": [
+        0,
+        0.04,
+        0.04,
+        0,
+        -0.02,
+        -0.03,
+        0,
+        0
+      ],
+      "hueShift": [
+        0,
+        0,
+        -1.0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "delta3200",
+      "name": "Ilford Delta 3200",
+      "category": "Black & White",
+      "description": "Gritty black and white for night scenes",
+      "bw": true,
+      "contrast": 1.12,
+      "highlightRolloff": 26,
+      "black": 0.012,
+      "white": 1.0,
+      "sat": 0,
+      "grain": 0.88,
+      "grainSize": 2,
+      "grainFloor": 0.2,
+      "bwWeights": [
+        0.31,
+        0.565,
+        0.125
+      ],
+      "toneToe": -0.008,
+      "toneShoulder": 0.2
+    },
+    {
+      "id": "ektar100",
+      "name": "Kodak Ektar 100",
+      "category": "Colour",
+      "description": "Vivid warm colour and fine grain",
+      "contrast": 1.1,
+      "highlightRolloff": 22,
+      "black": 0.015,
+      "white": 0.99,
+      "sat": 1.15,
+      "gamma": [
+        0.98,
+        0.995,
+        1.01
+      ],
+      "high": [
+        0.008,
+        0.004,
+        -0.004
+      ],
+      "mix": [
+        -0.02,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "satShadow": 0.05,
+      "satHigh": -0.1,
+      "grain": 0.18,
+      "grainSize": 1,
+      "grainColor": 0.15,
+      "toneToe": 0.01,
+      "toneShoulder": 0.2,
+      "hueSat": [
+        0.06,
+        0.08,
+        0.05,
+        0.07,
+        0.06,
+        0.06,
+        0.04,
+        0.04
+      ],
+      "hueShift": [
+        0,
+        -1.0,
+        0,
+        -1.0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "fp4plus125",
+      "name": "Ilford FP4 Plus 125",
+      "category": "Black & White",
+      "description": "Smooth black and white, fine grain",
+      "bw": true,
+      "contrast": 1.06,
+      "highlightRolloff": 30,
+      "black": 0.019,
+      "white": 1.0,
+      "sat": 0,
+      "grain": 0.25,
+      "grainSize": 1,
+      "bwWeights": [
+        0.31,
+        0.58,
+        0.11
+      ],
+      "toneToe": 0.013,
+      "toneShoulder": 0.31
+    },
+    {
+      "id": "fullspectrum",
+      "category": "Spectral",
+      "spectral": true,
+      "detail": 35,
+      "name": "Full Spectrum",
+      "description": "Full-spectrum colour: gentle foliage lift, soft pink bloom",
+      "contrast": 1.03,
+      "highlightRolloff": 35,
+      "black": 0.01,
+      "white": 1.0,
+      "sat": 1.06,
+      "gamma": [
+        0.99,
+        1.0,
+        1.01
+      ],
+      "grain": 0.2,
+      "grainSize": 1,
+      "halation": 0.45,
+      "halationRadius": 0.045,
+      "halationColor": [
+        1.0,
+        0.68,
+        0.82
+      ],
+      "halationThreshold": 0.65,
+      "halationSoftness": 0.22,
+      "halationBloom": 0.45,
+      "irGreen": 1.3,
+      "irBlue": 0.45,
+      "irRed": 0.25,
+      "irOut": [
+        [
+          0.62,
+          0,
+          0,
+          0.38
+        ],
+        [
+          0,
+          0.68,
+          0,
+          0.32
+        ],
+        [
+          0,
+          0,
+          0.74,
+          0.26
+        ]
+      ],
+      "profileRevision": 2
+    },
+    {
+      "id": "gold200",
+      "name": "Kodak Gold 200",
+      "category": "Colour",
+      "description": "Warm golden colour, natural skin tones",
+      "contrast": 1.06,
+      "highlightRolloff": 24,
+      "black": 0.02,
+      "white": 0.99,
+      "sat": 1.05,
+      "gamma": [
+        0.975,
+        0.995,
+        1.025
+      ],
+      "shadow": [
+        0.006,
+        0.004,
+        0.0
+      ],
+      "high": [
+        0.012,
+        0.007,
+        -0.009
+      ],
+      "mix": [
+        0.04,
+        0,
+        0,
+        0,
+        0.02,
+        0
+      ],
+      "satHigh": -0.2,
+      "grain": 0.42,
+      "grainSize": 1,
+      "grainColor": 0.4,
+      "halation": 0.3,
+      "halationRadius": 0.033,
+      "halationColor": [
+        1.0,
+        0.4,
+        0.12
+      ],
+      "halationThreshold": 0.68,
+      "halationSoftness": 0.2,
+      "halationBloom": 0.34,
+      "toneToe": 0.02,
+      "toneShoulder": 0.32,
+      "hueSat": [
+        0.02,
+        0.09,
+        0.1,
+        0.02,
+        -0.04,
+        -0.06,
+        0,
+        0
+      ],
+      "hueShift": [
+        0,
+        1.0,
+        -2.0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "hp5plus400",
+      "name": "Ilford HP5 Plus 400",
+      "category": "Black & White",
+      "description": "Rich black and white, classic grain",
+      "bw": true,
+      "contrast": 1.12,
+      "highlightRolloff": 27,
+      "black": 0.014,
+      "white": 1.0,
+      "gamma": [
+        0.98,
+        0.98,
+        0.98
+      ],
+      "sat": 0,
+      "grain": 0.56,
+      "grainSize": 2,
+      "grainFloor": 0.15,
+      "bwWeights": [
+        0.32,
+        0.57,
+        0.11
+      ]
+    },
+    {
+      "id": "ir665",
+      "category": "Spectral",
+      "spectral": true,
+      "detail": 35,
+      "name": "IR 550-665 nm",
+      "description": "Colour infrared: golden foliage, deep blue sky",
+      "contrast": 1.08,
+      "highlightRolloff": 42,
+      "black": 0.01,
+      "white": 1.0,
+      "sat": 1.08,
+      "gamma": [
+        0.99,
+        1.0,
+        1.02
+      ],
+      "grain": 0.18,
+      "grainSize": 1,
+      "halation": 0.55,
+      "halationRadius": 0.04,
+      "halationColor": [
+        1.0,
+        0.68,
+        0.32
+      ],
+      "halationThreshold": 0.67,
+      "halationSoftness": 0.2,
+      "halationBloom": 0.38,
+      "irGreen": 1.8,
+      "irBlue": 2.4,
+      "irRed": 0.25,
+      "irOut": [
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0.15,
+          0,
+          0.85
+        ],
+        [
+          0,
+          0,
+          0.6,
+          0.4
+        ]
+      ],
+      "profileRevision": 2
+    },
+    {
+      "id": "ir720",
+      "category": "Spectral",
+      "spectral": true,
+      "detail": 35,
+      "name": "IR 720 nm",
+      "description": "Classic infrared: cream-white foliage, blue sky",
+      "contrast": 1.1,
+      "highlightRolloff": 48,
+      "black": 0.01,
+      "white": 1.0,
+      "sat": 0.9,
+      "gamma": [
+        0.99,
+        1.0,
+        1.02
+      ],
+      "grain": 0.18,
+      "grainSize": 1,
+      "halation": 0.45,
+      "halationRadius": 0.038,
+      "halationColor": [
+        1.0,
+        0.86,
+        0.68
+      ],
+      "halationThreshold": 0.69,
+      "halationSoftness": 0.19,
+      "halationBloom": 0.36,
+      "irGreen": 1.9,
+      "irBlue": 2.6,
+      "irRed": 0.2,
+      "irOut": [
+        [
+          0.05,
+          0,
+          0,
+          0.95
+        ],
+        [
+          0,
+          0.1,
+          0,
+          0.9
+        ],
+        [
+          0,
+          0,
+          0.3,
+          0.7
+        ]
+      ],
+      "profileRevision": 2
+    },
+    {
+      "id": "ir850",
+      "category": "Spectral",
+      "spectral": true,
+      "detail": 35,
+      "name": "IR 830-850 nm",
+      "description": "Deep infrared B&W: white foliage, dark sky",
+      "contrast": 1.1,
+      "highlightRolloff": 50,
+      "black": 0.01,
+      "white": 1.0,
+      "sat": 0,
+      "gamma": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "grain": 0.22,
+      "grainSize": 1,
+      "halation": 0.65,
+      "halationRadius": 0.04,
+      "halationColor": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "halationThreshold": 0.68,
+      "halationSoftness": 0.2,
+      "halationBloom": 0.32,
+      "irGreen": 1.9,
+      "irBlue": 2.8,
+      "irRed": 0.2,
+      "irOut": [
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "bw": true,
+      "profileRevision": 2
+    },
+    {
+      "id": "kodachrome64",
+      "name": "Kodak Kodachrome 64",
+      "category": "Colour",
+      "description": "Warm colour, rich contrast and fine grain",
+      "contrast": 1.11,
+      "highlightRolloff": 18,
+      "black": 0.013,
+      "white": 0.995,
+      "sat": 1.08,
+      "gamma": [
+        0.975,
+        0.99,
+        1.02
+      ],
+      "shadow": [
+        0,
+        0,
+        0.004
+      ],
+      "high": [
+        0.012,
+        0.005,
+        -0.006
+      ],
+      "mix": [
+        -0.02,
+        0,
+        0.03,
+        0,
+        0,
+        0
+      ],
+      "satHigh": -0.15,
+      "grain": 0.18,
+      "grainSize": 1,
+      "grainColor": 0.1,
+      "toneToe": 0.005,
+      "toneShoulder": 0.12,
+      "hueSat": [
+        0.04,
+        0.07,
+        0.03,
+        0.04,
+        0.01,
+        0.02,
+        0,
+        0.02
+      ],
+      "hueShift": [
+        0,
+        -1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "lomo800",
+      "name": "Lomography Color Negative 800",
+      "category": "Colour",
+      "description": "Warm, rich colour and visible grain",
+      "contrast": 1.06,
+      "highlightRolloff": 27,
+      "black": 0.02,
+      "white": 0.99,
+      "sat": 1.08,
+      "gamma": [
+        0.97,
+        0.995,
+        1.03
+      ],
+      "shadow": [
+        0.004,
+        0,
+        0.008
+      ],
+      "high": [
+        0.012,
+        0.005,
+        -0.008
+      ],
+      "mix": [
+        0,
+        0,
+        0,
+        0.03,
+        0.03,
+        0
+      ],
+      "satHigh": -0.1,
+      "grain": 0.6,
+      "grainSize": 2,
+      "grainColor": 0.55,
+      "halation": 0.28,
+      "halationRadius": 0.038,
+      "halationColor": [
+        1.0,
+        0.3,
+        0.15
+      ],
+      "halationThreshold": 0.64,
+      "halationSoftness": 0.23,
+      "halationBloom": 0.45,
+      "toneToe": 0.014,
+      "toneShoulder": 0.28,
+      "hueSat": [
+        0.03,
+        0.08,
+        0.05,
+        0.03,
+        -0.02,
+        0.01,
+        0,
+        0
+      ],
+      "hueShift": [
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "plusx125",
+      "name": "Kodak Plus-X 125",
+      "category": "Black & White",
+      "description": "Classic monochrome, smooth midtones and fine grain",
+      "bw": true,
+      "contrast": 1.08,
+      "highlightRolloff": 26,
+      "black": 0.02,
+      "white": 1.0,
+      "sat": 0,
+      "grain": 0.27,
+      "grainSize": 1,
+      "bwWeights": [
+        0.325,
+        0.56,
+        0.115
+      ],
+      "toneToe": 0.011,
+      "toneShoulder": 0.26
+    },
+    {
+      "id": "portra160",
+      "name": "Kodak Portra 160",
+      "category": "Colour",
+      "description": "Soft portrait colour and fine grain",
+      "contrast": 0.88,
+      "highlightRolloff": 36,
+      "black": 0.03,
+      "white": 0.98,
+      "sat": 0.89,
+      "gamma": [
+        0.97,
+        1.0,
+        1.03
+      ],
+      "shadow": [
+        0,
+        0.005,
+        0.008
+      ],
+      "high": [
+        0.01,
+        0.006,
+        -0.004
+      ],
+      "mix": [
+        0.02,
+        0,
+        0,
+        0,
+        0.02,
+        0
+      ],
+      "satShadow": -0.05,
+      "satHigh": -0.25,
+      "grain": 0.18,
+      "grainSize": 1,
+      "grainFloor": 0.12,
+      "grainColor": 0.25,
+      "toneToe": 0.035,
+      "toneShoulder": 0.38,
+      "hueSat": [
+        0,
+        0.01,
+        -0.03,
+        -0.12,
+        -0.07,
+        -0.05,
+        0,
+        0
+      ],
+      "hueShift": [
+        0,
+        0,
+        -1.5,
+        1,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "portra400",
+      "name": "Kodak Portra 400",
+      "category": "Colour",
+      "description": "Soft pastel colour, gentle skin tones",
+      "contrast": 0.9,
+      "highlightRolloff": 32,
+      "black": 0.03,
+      "white": 0.98,
+      "sat": 0.9,
+      "gamma": [
+        0.97,
+        1.0,
+        1.04
+      ],
+      "shadow": [
+        0,
+        0.006,
+        0.01
+      ],
+      "high": [
+        0.012,
+        0.008,
+        -0.006
+      ],
+      "mix": [
+        0.03,
+        0,
+        0,
+        0,
+        0.02,
+        0
+      ],
+      "satShadow": -0.05,
+      "satHigh": -0.25,
+      "grain": 0.28,
+      "grainSize": 1,
+      "grainFloor": 0.12,
+      "grainColor": 0.3,
+      "halation": 0.3,
+      "halationRadius": 0.035,
+      "halationColor": [
+        1.0,
+        0.45,
+        0.2
+      ],
+      "halationThreshold": 0.72,
+      "halationSoftness": 0.16,
+      "halationBloom": 0.22,
+      "toneToe": 0.038,
+      "toneShoulder": 0.43,
+      "hueSat": [
+        0.01,
+        0.03,
+        -0.04,
+        -0.14,
+        -0.08,
+        -0.06,
+        0,
+        0
+      ],
+      "hueShift": [
+        0,
+        0,
+        -2,
+        1.5,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "portra800",
+      "name": "Kodak Portra 800",
+      "category": "Colour",
+      "description": "Warm portraits with visible grain",
+      "contrast": 0.93,
+      "highlightRolloff": 28,
+      "black": 0.03,
+      "white": 0.98,
+      "sat": 0.95,
+      "gamma": [
+        0.96,
+        1.0,
+        1.05
+      ],
+      "shadow": [
+        0,
+        0.005,
+        0.01
+      ],
+      "high": [
+        0.014,
+        0.008,
+        -0.006
+      ],
+      "mix": [
+        0.03,
+        0,
+        0,
+        0,
+        0.02,
+        0
+      ],
+      "satShadow": -0.05,
+      "satHigh": -0.2,
+      "grain": 0.52,
+      "grainSize": 2,
+      "grainFloor": 0.16,
+      "grainColor": 0.4,
+      "toneToe": 0.03,
+      "toneShoulder": 0.36,
+      "hueSat": [
+        0.02,
+        0.04,
+        -0.03,
+        -0.11,
+        -0.05,
+        -0.04,
+        0,
+        0
+      ],
+      "hueShift": [
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "pro400h",
+      "name": "Fujifilm Pro 400H",
+      "category": "Colour",
+      "description": "Soft pastel colour and cool shadows",
+      "contrast": 0.88,
+      "highlightRolloff": 35,
+      "black": 0.03,
+      "white": 0.985,
+      "sat": 0.9,
+      "gamma": [
+        1.005,
+        0.985,
+        1.0
+      ],
+      "shadow": [
+        0,
+        0.008,
+        0.01
+      ],
+      "high": [
+        0.005,
+        0.006,
+        0
+      ],
+      "mix": [
+        0.01,
+        0,
+        0,
+        0.04,
+        0,
+        0
+      ],
+      "satHigh": -0.2,
+      "grain": 0.28,
+      "grainSize": 1,
+      "grainColor": 0.3,
+      "halation": 0.15,
+      "halationRadius": 0.03,
+      "halationColor": [
+        1.0,
+        0.5,
+        0.3
+      ],
+      "halationThreshold": 0.75,
+      "halationSoftness": 0.14,
+      "halationBloom": 0.18,
+      "toneToe": 0.042,
+      "toneShoulder": 0.42,
+      "hueSat": [
+        0.01,
+        0.025,
+        -0.025,
+        -0.08,
+        -0.02,
+        0.03,
+        0,
+        0
+      ],
+      "hueShift": [
+        0,
+        0,
+        0,
+        2,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "provia100f",
+      "name": "Fujifilm Provia 100F",
+      "category": "Colour",
+      "description": "Clean colour, crisp contrast and fine grain",
+      "contrast": 1.08,
+      "highlightRolloff": 15,
+      "black": 0.01,
+      "white": 1.0,
+      "sat": 1.05,
+      "gamma": [
+        1.0,
+        0.995,
+        0.99
+      ],
+      "shadow": [
+        0,
+        0,
+        0.004
+      ],
+      "mix": [
+        0,
+        0,
+        0.01,
+        0,
+        0,
+        0
+      ],
+      "satHigh": -0.05,
+      "grain": 0.2,
+      "grainSize": 1,
+      "grainColor": 0.15,
+      "toneToe": 0.002,
+      "toneShoulder": 0.08,
+      "hueSat": [
+        0.015,
+        0.01,
+        0.015,
+        0.03,
+        0.025,
+        0.03,
+        0,
+        0
+      ],
+      "hueShift": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "superia400",
+      "name": "Fujifilm Superia X-TRA 400",
+      "category": "Colour",
+      "description": "Vibrant colour and cool green shadows",
+      "contrast": 1.07,
+      "highlightRolloff": 24,
+      "black": 0.02,
+      "white": 0.99,
+      "sat": 1.08,
+      "gamma": [
+        1.01,
+        0.985,
+        1.0
+      ],
+      "shadow": [
+        0,
+        0.008,
+        0.006
+      ],
+      "high": [
+        0.006,
+        0.004,
+        0
+      ],
+      "mix": [
+        0,
+        0,
+        0,
+        0.05,
+        0.02,
+        0
+      ],
+      "satHigh": -0.15,
+      "grain": 0.48,
+      "grainSize": 1,
+      "grainColor": 0.5,
+      "halation": 0.18,
+      "halationRadius": 0.03,
+      "halationColor": [
+        1.0,
+        0.35,
+        0.15
+      ],
+      "halationThreshold": 0.7,
+      "halationSoftness": 0.18,
+      "halationBloom": 0.28,
+      "toneToe": 0.012,
+      "toneShoulder": 0.25,
+      "hueSat": [
+        0.02,
+        0.03,
+        0.02,
+        0.1,
+        0.05,
+        0.02,
+        0,
+        0
+      ],
+      "hueShift": [
+        0,
+        0,
+        0,
+        2,
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "tmax400",
+      "name": "Kodak T-Max 400",
+      "category": "Black & White",
+      "description": "Black and white, smooth tones, fine grain",
+      "bw": true,
+      "contrast": 1.08,
+      "highlightRolloff": 24,
+      "black": 0.019,
+      "white": 1.0,
+      "sat": 0,
+      "gamma": [
+        0.98,
+        0.98,
+        0.98
+      ],
+      "grain": 0.35,
+      "grainSize": 1,
+      "bwWeights": [
+        0.295,
+        0.585,
+        0.12
+      ],
+      "toneToe": 0.016,
+      "toneShoulder": 0.4
+    },
+    {
+      "id": "trix400",
+      "name": "Kodak Tri-X 400",
+      "category": "Black & White",
+      "description": "Bold black and white with pronounced grain",
+      "bw": true,
+      "contrast": 1.16,
+      "highlightRolloff": 23,
+      "black": 0.012,
+      "white": 1.0,
+      "sat": 0,
+      "grain": 0.68,
+      "grainSize": 2,
+      "grainFloor": 0.15,
+      "bwWeights": [
+        0.33,
+        0.56,
+        0.11
+      ],
+      "toneToe": -0.01,
+      "toneShoulder": 0.23
+    },
+    {
+      "id": "ultramax400",
+      "name": "Kodak UltraMax 400",
+      "category": "Colour",
+      "description": "Vivid colour, warm highlights, classic grain",
+      "contrast": 1.08,
+      "highlightRolloff": 24,
+      "black": 0.02,
+      "white": 0.99,
+      "sat": 1.1,
+      "gamma": [
+        0.975,
+        0.995,
+        1.025
+      ],
+      "shadow": [
+        0.003,
+        0.003,
+        0.006
+      ],
+      "high": [
+        0.01,
+        0.005,
+        -0.006
+      ],
+      "mix": [
+        0.03,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "satHigh": -0.1,
+      "grain": 0.5,
+      "grainSize": 1,
+      "grainColor": 0.5,
+      "halation": 0.2,
+      "halationRadius": 0.035,
+      "halationColor": [
+        1.0,
+        0.4,
+        0.12
+      ],
+      "halationThreshold": 0.69,
+      "halationSoftness": 0.2,
+      "halationBloom": 0.3,
+      "toneToe": 0.016,
+      "toneShoulder": 0.26,
+      "hueSat": [
+        0.03,
+        0.07,
+        0.08,
+        0.04,
+        -0.025,
+        -0.035,
+        0,
+        0
+      ],
+      "hueShift": [
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "velvia50",
+      "name": "Fujifilm Velvia 50",
+      "category": "Colour",
+      "description": "Rich colour, deep contrast and fine grain",
+      "contrast": 1.16,
+      "highlightRolloff": 12,
+      "black": 0.008,
+      "white": 1.0,
+      "sat": 1.22,
+      "gamma": [
+        0.985,
+        1.0,
+        0.985
+      ],
+      "shadow": [
+        0,
+        0,
+        0.006
+      ],
+      "high": [
+        0.006,
+        0,
+        0
+      ],
+      "mix": [
+        -0.03,
+        0,
+        -0.02,
+        0,
+        0,
+        0
+      ],
+      "satShadow": 0.1,
+      "satHigh": -0.05,
+      "grain": 0.16,
+      "grainSize": 1,
+      "grainColor": 0.1,
+      "toneShoulder": 0.04,
+      "hueSat": [
+        0.05,
+        0.05,
+        0.08,
+        0.12,
+        0.08,
+        0.11,
+        0.06,
+        0.05
+      ],
+      "hueShift": [
+        0,
+        0,
+        -1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "vision250d",
+      "name": "Kodak Vision3 250D",
+      "category": "Colour",
+      "description": "Soft daylight colour and gentle highlights",
+      "contrast": 0.93,
+      "highlightRolloff": 36,
+      "black": 0.028,
+      "white": 0.985,
+      "sat": 0.94,
+      "gamma": [
+        0.98,
+        0.995,
+        1.02
+      ],
+      "shadow": [
+        0,
+        0,
+        0.008
+      ],
+      "high": [
+        0.01,
+        0.006,
+        -0.004
+      ],
+      "mix": [
+        0.02,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "satHigh": -0.2,
+      "grain": 0.32,
+      "grainSize": 1,
+      "grainColor": 0.3,
+      "halation": 0.15,
+      "halationRadius": 0.04,
+      "halationColor": [
+        1.0,
+        0.3,
+        0.1
+      ],
+      "halationThreshold": 0.74,
+      "halationSoftness": 0.16,
+      "halationBloom": 0.34,
+      "toneToe": 0.038,
+      "toneShoulder": 0.48,
+      "hueSat": [
+        0.01,
+        0.025,
+        0.015,
+        0.005,
+        -0.015,
+        0.015,
+        0,
+        0
+      ],
+      "hueShift": [
+        0,
+        0.5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "vista100",
+      "name": "Agfa Vista 100",
+      "category": "Colour",
+      "description": "Soft colour, gentle warmth, fine grain",
+      "contrast": 0.97,
+      "highlightRolloff": 27,
+      "black": 0.025,
+      "white": 0.99,
+      "sat": 0.96,
+      "gamma": [
+        0.985,
+        0.995,
+        1.01
+      ],
+      "shadow": [
+        0.002,
+        0.004,
+        0.004
+      ],
+      "high": [
+        0.006,
+        0.003,
+        -0.003
+      ],
+      "mix": [
+        0.03,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "satHigh": -0.15,
+      "grain": 0.27,
+      "grainSize": 1,
+      "grainColor": 0.35,
+      "toneToe": 0.026,
+      "toneShoulder": 0.33,
+      "hueSat": [
+        0.01,
+        0.03,
+        0.03,
+        -0.02,
+        -0.01,
+        0,
+        0,
+        0
+      ],
+      "hueShift": [
+        0,
+        0,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "vista200",
+      "name": "Agfa Vista 200",
+      "category": "Colour",
+      "description": "Soft warm colour, moderate grain",
+      "contrast": 1.01,
+      "highlightRolloff": 26,
+      "black": 0.025,
+      "white": 0.99,
+      "sat": 1.0,
+      "gamma": [
+        0.98,
+        0.995,
+        1.025
+      ],
+      "shadow": [
+        0.003,
+        0.004,
+        0.004
+      ],
+      "high": [
+        0.008,
+        0.004,
+        -0.004
+      ],
+      "mix": [
+        0.03,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "satHigh": -0.15,
+      "grain": 0.38,
+      "grainSize": 1,
+      "grainColor": 0.4,
+      "toneToe": 0.022,
+      "toneShoulder": 0.3,
+      "hueSat": [
+        0.02,
+        0.05,
+        0.05,
+        -0.01,
+        -0.01,
+        0.01,
+        0,
+        0
+      ],
+      "hueShift": [
+        0,
+        1,
+        -1,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}
