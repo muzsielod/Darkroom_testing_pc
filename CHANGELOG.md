@@ -5,9 +5,6 @@
 - Replaced the Java photo browser with the Windows-native Open dialog on Windows 10+, retaining multi-select and supported JPEG/RAW filters. Users can use standard Windows thumbnail and Preview pane views.
 - Bundled FlatLaf 3.8 and its Apache 2.0 license/notice; unsupported environments automatically fall back to JFileChooser.
 - Added GUI checks for photo-picker multi-select and supported extensions.
-
-## Unreleased
-
 - Linked Original and Film Look preview zoom and pan by default, keeping the same normalized image centre visible in both panes even when their viewport sizes differ.
 - Added a **Link views** toggle to allow independent zooming and panning when needed.
 - Expanded GUI coverage for bidirectional zoom and drag synchronization, unlink/relink behavior and panes with different viewport dimensions.
