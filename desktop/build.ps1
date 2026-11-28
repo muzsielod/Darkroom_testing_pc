@@ -108,7 +108,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Desktop tests failed' }
 & $java '-Xmx2g' -cp "$classes;$flatlafJar;$testClasses" org.darkroom.desktop.GuiTest
 if ($LASTEXITCODE -ne 0) { throw 'Desktop GUI tests failed' }
 & $jpackage --type app-image --name Darkroom --input $input --dest $Output --main-jar darkroom-desktop.jar `
-    --main-class org.darkroom.desktop.DarkroomDesktop --icon $icon --class-path $flatlafFileName --java-options '-Ddarkroom.appdir=$APPDIR' --java-options '-Xmx2g'
+    --main-class org.darkroom.desktop.DarkroomDesktop --icon $icon --java-options '-Ddarkroom.appdir=$APPDIR' --java-options '-Xmx2g'
 if ($LASTEXITCODE -ne 0) { throw 'Packaging failed' }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Create desktop shortcut.cmd'), (Join-Path $PSScriptRoot 'Create desktop shortcut.ps1') -Destination (Join-Path $Output 'Darkroom')
 Copy-Item -LiteralPath $icon -Destination (Join-Path $Output 'Darkroom\Darkroom-camera-f5d50ed3.ico')
