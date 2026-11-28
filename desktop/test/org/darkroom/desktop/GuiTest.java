@@ -195,13 +195,13 @@ public class GuiTest {
                             || Math.abs(originalCenterY - 0.42) > 0.000001)
                         throw new AssertionError("dragging the film pane did not synchronize the shared image centre");
 
-                    setSize.invoke(originalCanvas, 100, 80);
+                    setSize.invoke(originalCanvas, 100, 90);
                     ((Component) originalCanvas).dispatchEvent(new ComponentEvent(
                         (Component) originalCanvas, ComponentEvent.COMPONENT_RESIZED));
                     originalCenterY = (Double) getCenterY.invoke(originalCanvas);
                     filmCenterY = (Double) getCenterY.invoke(filmCanvas);
                     if (Math.abs(originalCenterY - filmCenterY) > 0.000001
-                            || Math.abs(originalCenterY - 0.4) > 0.000001)
+                            || Math.abs(originalCenterY - 0.45) > 0.000001)
                         throw new AssertionError("resizing a preview pane did not keep both views on the same image centre");
 
                     linkViews.doClick();
