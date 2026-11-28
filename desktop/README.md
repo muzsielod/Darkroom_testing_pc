@@ -20,6 +20,10 @@ Existing files are never overwritten. A numbered suffix is added when an output 
 
 **Auto white balance for all** applies to the current queue and photos added later. A per-photo checkbox can override it. Auto white balance starts off at each launch. For RAW files, the decoder uses the sensor data; for JPEG files, the app estimates a cast from the rendered image. This estimate can be wrong in strongly coloured scenes.
 
+## Preview
+
+The optional preview workspace shows the original photograph above the selected film rendering. **Link views** is enabled by default: zoom presets (Fit, 1:1, 1:2 and 1:4) and drag-to-pan are synchronized in both directions, keeping the same image centre visible in each pane. Turn off **Link views** to inspect the two previews independently.
+
 ## RAW support
 
 The bundled dcraw decoder supports Sony A7 ARW and many older RAW encodings. The supported extensions in this build are ARW, DNG, NEF, CR2 and RAF. Newer RAW encodings (including some CR3 files) are not guaranteed. RAW is demosaiced to 8-bit sRGB before the film rendering stage; the result can differ from the camera JPEG. RAW failures are reported per file and do not stop the rest of the batch.

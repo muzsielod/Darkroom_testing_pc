@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Linked Original and Film Look preview zoom and pan by default, keeping the same normalized image centre visible in both panes even when their viewport sizes differ.
+- Added a **Link views** toggle to allow independent zooming and panning when needed.
+- Expanded GUI coverage for bidirectional zoom and drag synchronization, unlink/relink behavior and panes with different viewport dimensions.
+
 ## 0.5.0 — 2026-11-24
 
 - Added independent zoom controls to both Original and Film Look preview panes: Fit, 1:1, 1:2 and 1:4.

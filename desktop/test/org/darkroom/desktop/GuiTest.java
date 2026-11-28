@@ -3,6 +3,8 @@ package org.darkroom.desktop;
 
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.event.InputEvent;
+import java.awt.event.MouseEvent;
 import java.awt.Window;
 import java.awt.image.BufferedImage;
 import java.lang.reflect.Field;
@@ -30,6 +32,15 @@ public class GuiTest {
             }
         }
         return null;
+    }
+    private static void drag(Component component, int fromX, int fromY, int toX, int toY) {
+        long when = System.currentTimeMillis();
+        component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_PRESSED, when,
+            InputEvent.BUTTON1_DOWN_MASK, fromX, fromY, 1, false, MouseEvent.BUTTON1));
+        component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_DRAGGED, when + 1,
+            InputEvent.BUTTON1_DOWN_MASK, toX, toY, 1, false, MouseEvent.BUTTON1));
+        component.dispatchEvent(new MouseEvent(component, MouseEvent.MOUSE_RELEASED, when + 2,
+            0, toX, toY, 1, false, MouseEvent.BUTTON1));
     }
     private static void collectSliders(Container c, List<JSlider> sliders) {
         for (Component component : c.getComponents()) {
@@ -110,34 +121,88 @@ public class GuiTest {
                     Object filmCard = field(frame, "filmPreview");
                     Method getZoomButton = originalCard.getClass().getDeclaredMethod("getZoomButton", int.class);
                     Method getZoom = originalCard.getClass().getDeclaredMethod("getZoomDenominator");
-                    getZoomButton.setAccessible(true); getZoom.setAccessible(true);
+                    Method getFilmZoom = filmCard.getClass().getDeclaredMethod("getZoomDenominator");
+                    getZoomButton.setAccessible(true);
+                    getZoom.setAccessible(true);
+                    getFilmZoom.setAccessible(true);
+                    JCheckBox linkViews = (JCheckBox) field(frame, "linkViews");
+                    if (!linkViews.isSelected()) throw new AssertionError("linked preview views must be enabled by default");
+
                     for (int denominator : new int[] {1, 2, 4, 0}) {
                         JToggleButton zoom = (JToggleButton) getZoomButton.invoke(originalCard, denominator);
                         if (zoom == null) throw new AssertionError("missing original preview zoom control: " + denominator);
                         zoom.doClick();
-                        if (((Integer) getZoom.invoke(originalCard)) != denominator)
-                            throw new AssertionError("original preview zoom selection failed: " + denominator);
+                        if (((Integer) getZoom.invoke(originalCard)) != denominator
+                                || ((Integer) getFilmZoom.invoke(filmCard)) != denominator)
+                            throw new AssertionError("zoom change was not synchronized from the original pane: " + denominator);
                     }
-                    Object filmZoomButton = getZoomButton.invoke(filmCard, 2);
-                    ((JToggleButton) filmZoomButton).doClick();
-                    if (((Integer) getZoom.invoke(filmCard)) != 2)
-                        throw new AssertionError("film preview 1:2 zoom selection failed");
-                    Object canvas = field(originalCard, "canvas");
-                    Method setImage = canvas.getClass().getDeclaredMethod("setImage", BufferedImage.class);
-                    Method setSize = canvas.getClass().getMethod("setSize", int.class, int.class);
-                    Method setZoom = canvas.getClass().getDeclaredMethod("setZoomDenominator", int.class);
-                    Method displayScale = canvas.getClass().getDeclaredMethod("displayScale");
-                    setImage.setAccessible(true); setZoom.setAccessible(true); displayScale.setAccessible(true);
-                    setSize.invoke(canvas, 100, 50);
-                    setImage.invoke(canvas, new BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB));
+                    JToggleButton filmZoomButton = (JToggleButton) getZoomButton.invoke(filmCard, 2);
+                    filmZoomButton.doClick();
+                    if (((Integer) getZoom.invoke(originalCard)) != 2
+                            || ((Integer) getFilmZoom.invoke(filmCard)) != 2)
+                        throw new AssertionError("zoom change was not synchronized from the film pane");
+
+                    Object originalCanvas = field(originalCard, "canvas");
+                    Object filmCanvas = field(filmCard, "canvas");
+                    Method setImage = originalCanvas.getClass().getDeclaredMethod("setImage", BufferedImage.class);
+                    Method setSize = originalCanvas.getClass().getMethod("setSize", int.class, int.class);
+                    Method setZoom = originalCanvas.getClass().getDeclaredMethod("setZoomDenominator", int.class);
+                    Method displayScale = originalCanvas.getClass().getDeclaredMethod("displayScale");
+                    Method getCenterX = originalCanvas.getClass().getDeclaredMethod("getCenterX");
+                    Method getCenterY = originalCanvas.getClass().getDeclaredMethod("getCenterY");
+                    setImage.setAccessible(true);
+                    setZoom.setAccessible(true);
+                    displayScale.setAccessible(true);
+                    getCenterX.setAccessible(true);
+                    getCenterY.setAccessible(true);
+                    setSize.invoke(originalCanvas, 100, 60);
+                    setSize.invoke(filmCanvas, 100, 50);
+                    setImage.invoke(originalCanvas, new BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB));
+                    setImage.invoke(filmCanvas, new BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB));
+
                     double[] expectedScales = {1.0, 0.5, 0.25, 0.5};
                     int[] zoomModes = {1, 2, 4, 0};
                     for (int i = 0; i < zoomModes.length; i++) {
-                        setZoom.invoke(canvas, zoomModes[i]);
-                        double actualScale = (Double) displayScale.invoke(canvas);
+                        setZoom.invoke(originalCanvas, zoomModes[i]);
+                        double actualScale = (Double) displayScale.invoke(originalCanvas);
                         if (Math.abs(actualScale - expectedScales[i]) > 0.000001)
                             throw new AssertionError("preview zoom scale incorrect for mode " + zoomModes[i] + ": " + actualScale);
+                        if (((Integer) getZoom.invoke(originalCard)) != zoomModes[i]
+                                || ((Integer) getFilmZoom.invoke(filmCard)) != zoomModes[i])
+                            throw new AssertionError("programmatic zoom was not synchronized: " + zoomModes[i]);
                     }
+
+                    setZoom.invoke(originalCanvas, 1);
+                    drag((Component) originalCanvas, 50, 30, 55, 35);
+                    double originalCenterX = (Double) getCenterX.invoke(originalCanvas);
+                    double filmCenterX = (Double) getCenterX.invoke(filmCanvas);
+                    double originalCenterY = (Double) getCenterY.invoke(originalCanvas);
+                    double filmCenterY = (Double) getCenterY.invoke(filmCanvas);
+                    if (Math.abs(originalCenterX - filmCenterX) > 0.000001
+                            || Math.abs(originalCenterY - filmCenterY) > 0.000001
+                            || Math.abs(originalCenterX - 0.475) > 0.000001
+                            || Math.abs(originalCenterY - 0.45) > 0.000001)
+                        throw new AssertionError("dragging the original pane did not synchronize the shared image centre");
+                    drag((Component) filmCanvas, 50, 25, 54, 28);
+                    originalCenterX = (Double) getCenterX.invoke(originalCanvas);
+                    filmCenterX = (Double) getCenterX.invoke(filmCanvas);
+                    originalCenterY = (Double) getCenterY.invoke(originalCanvas);
+                    filmCenterY = (Double) getCenterY.invoke(filmCanvas);
+                    if (Math.abs(originalCenterX - filmCenterX) > 0.000001
+                            || Math.abs(originalCenterY - filmCenterY) > 0.000001
+                            || Math.abs(originalCenterX - 0.455) > 0.000001
+                            || Math.abs(originalCenterY - 0.42) > 0.000001)
+                        throw new AssertionError("dragging the film pane did not synchronize the shared image centre");
+
+                    linkViews.doClick();
+                    ((JToggleButton) getZoomButton.invoke(filmCard, 4)).doClick();
+                    if (((Integer) getZoom.invoke(originalCard)) != 1
+                            || ((Integer) getFilmZoom.invoke(filmCard)) != 4)
+                        throw new AssertionError("unlinked panes should zoom independently");
+                    linkViews.doClick();
+                    if (((Integer) getZoom.invoke(originalCard)) != 1
+                            || ((Integer) getFilmZoom.invoke(filmCard)) != 1)
+                        throw new AssertionError("relinking should synchronize the film pane to the original pane");
                     button(frame, "Hide preview").doClick();
                     if (Boolean.TRUE.equals(field(frame, "previewVisible")))
                         throw new AssertionError("preview workspace did not close");

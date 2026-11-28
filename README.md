@@ -12,7 +12,7 @@ Portable Windows x64 film-development application for Sony A7 (ILCE-7) JPEG and 
 - Assigns film individually or globally to the current photo queue.
 - Adds an optional, resizable preview workspace: Original on top, Film Look below. The original table-first layout remains available with a Show/Hide preview toggle.
 - Refreshes previews asynchronously when the selected photo, film, settings or auto white balance changes. Preview and export use the same `FilmLook` engine; previews are downscaled to a maximum 1400 px long edge for responsiveness.
-- Each Original and Film Look pane has independent **Fit**, **1:1**, **1:2** and **1:4** zoom presets. 1:1 means one display pixel per pixel of the rendered preview; the preview itself is capped at 1400 px on its long edge. Drag an enlarged preview to pan around it.
+- Original and Film Look previews have linked **Fit**, **1:1**, **1:2** and **1:4** zoom by default. Zooming or dragging either pane synchronizes the image centre in both panes so the same photo detail stays under inspection, even when the panes have different sizes. Turn off **Link views** to inspect independently. 1:1 means one display pixel per pixel of the rendered preview; the preview itself is capped at 1400 px on its long edge.
 - Supports per-film settings, custom profile folders, EXIF orientation handling and source-preserving JPEG export.
 - Uses **fine and medium grain only**. There is no coarse grain field. The medium lattice is capped at 12 pixels and contributes less than the fine texture.
 
@@ -45,7 +45,7 @@ The script verifies the pinned shared profile snapshot and bundled decoder/sourc
 
 ## Tests
 
-The automated test suite covers profile loading and overrides, all 30 built-in profiles, spectral parsing and IR monochrome output, per-file JPEG export, metadata/orientation, input preservation, deterministic rendering, bounded fine/medium grain and JPEG preview rendering. The Swing GUI test also exercises opening and closing the preview workspace, both independent zoom controls, all three pixel-ratio presets, Fit mode and display-scale math. A real Sony ARW sample can optionally be supplied to the local build script for additional decoder tests; the CI build does not contain a private camera sample.
+The automated test suite covers profile loading and overrides, all 30 built-in profiles, spectral parsing and IR monochrome output, per-file JPEG export, metadata/orientation, input preservation, deterministic rendering, bounded fine/medium grain and JPEG preview rendering. The Swing GUI test also exercises opening and closing the preview workspace, linked zoom and pan in both directions, independent viewing when unlinked, all three pixel-ratio presets, Fit mode and display-scale math. A real Sony ARW sample can optionally be supplied to the local build script for additional decoder tests; the CI build does not contain a private camera sample.
 
 ## Licence
 

@@ -39,6 +39,8 @@ public final class DarkroomDesktop extends JFrame {
     private final JSplitPane previewStack = new JSplitPane(JSplitPane.VERTICAL_SPLIT, originalPreview, filmPreview);
     private final JSplitPane workspace = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
     private final JButton previewToggle = new JButton("Show preview");
+    private final JCheckBox linkViews = new JCheckBox("Link views", true);
+    private final PreviewViewLink previewViewLink = new PreviewViewLink();
     private SwingWorker<Processor.PreviewImages, Void> previewWorker;
     private int previewGeneration;
     private boolean previewVisible;
@@ -77,6 +79,7 @@ public final class DarkroomDesktop extends JFrame {
     DarkroomDesktop(Preferences prefs) throws IOException {
         super("Darkroom - Windows");
         this.prefs = prefs;
+        previewViewLink.attach(originalPreview.canvas, filmPreview.canvas);
         try (java.io.InputStream icon = DarkroomDesktop.class.getResourceAsStream("/camera-icon.png")) {
             if (icon == null) throw new IOException("Application icon is missing");
             java.awt.image.BufferedImage image = ImageIO.read(icon);
@@ -124,6 +127,10 @@ public final class DarkroomDesktop extends JFrame {
         previewToggle.addActionListener(e -> togglePreview(!previewVisible));
         top.add(previewToggle);
         controls.add(previewToggle);
+        linkViews.setToolTipText("Synchronize zoom and pan between Original and Film Look previews");
+        linkViews.addActionListener(e -> previewViewLink.setLinked(linkViews.isSelected()));
+        top.add(linkViews);
+        controls.add(linkViews);
         batchWhiteBalance.setToolTipText("Apply automatic white balance to all photos and newly added photos");
         batchWhiteBalance.addActionListener(e -> {
             if (table.isEditing() && !table.getCellEditor().stopCellEditing()) return;
@@ -269,6 +276,68 @@ public final class DarkroomDesktop extends JFrame {
         previewWorker = null;
     }
 
+    /**
+     * Keeps both preview panes focused on the same point in the rendered image.
+     * The shared centre is normalized so the panes remain aligned even when their
+     * viewport dimensions differ.
+     */
+    private static final class PreviewViewLink {
+        private ImageCanvas original;
+        private ImageCanvas developed;
+        private boolean linked = true;
+        private boolean syncing;
+
+        void attach(ImageCanvas original, ImageCanvas developed) {
+            this.original = original;
+            this.developed = developed;
+            original.setViewChangeListener(() -> viewChanged(original));
+            developed.setViewChangeListener(() -> viewChanged(developed));
+        }
+
+        void setLinked(boolean value) {
+            if (linked == value) return;
+            linked = value;
+            if (linked) synchronize(original);
+        }
+
+        private void viewChanged(ImageCanvas source) {
+            if (linked && !syncing) synchronize(source);
+        }
+
+        private void synchronize(ImageCanvas source) {
+            if (source == null || original == null || developed == null) return;
+            int denominator = source.getZoomDenominator();
+            double centerX = clampSharedCenter(source.getCenterX(), denominator, true);
+            double centerY = clampSharedCenter(source.getCenterY(), denominator, false);
+            syncing = true;
+            try {
+                original.applyViewState(denominator, centerX, centerY);
+                developed.applyViewState(denominator, centerX, centerY);
+            } finally {
+                syncing = false;
+            }
+        }
+
+        private double clampSharedCenter(double requested, int denominator, boolean horizontal) {
+            double lower = 0.0;
+            double upper = 1.0;
+            ImageCanvas[] canvases = {original, developed};
+            for (ImageCanvas canvas : canvases) {
+                if (canvas == null || canvas.image == null) continue;
+                int viewport = horizontal ? canvas.getWidth() : canvas.getHeight();
+                if (viewport <= 0) continue;
+                int imagePixels = horizontal ? canvas.image.getWidth() : canvas.image.getHeight();
+                double displayedPixels = imagePixels * canvas.displayScale(denominator);
+                if (displayedPixels <= 0.0) continue;
+                double halfVisible = Math.min(0.5, viewport / displayedPixels / 2.0);
+                lower = Math.max(lower, halfVisible);
+                upper = Math.min(upper, 1.0 - halfVisible);
+            }
+            if (lower > upper) return 0.5;
+            return Math.max(lower, Math.min(upper, requested));
+        }
+    }
+
     private static final class PreviewCard extends JPanel {
         private final JLabel title = new JLabel();
         private final JLabel message = new JLabel(" ", SwingConstants.CENTER);
@@ -304,10 +373,20 @@ public final class DarkroomDesktop extends JFrame {
             button.setFocusable(false);
             button.setToolTipText(denominator == 0 ? "Fit the whole preview in this panel"
                 : "Display at 1:" + denominator + " scale (relative to the rendered preview)");
-            button.addActionListener(e -> canvas.setZoomDenominator(denominator));
+            button.addActionListener(e -> setZoomDenominator(denominator));
             group.add(button);
             bar.add(button);
             zoomButtons.put(denominator, button);
+        }
+        private void setZoomDenominator(int denominator) {
+            JToggleButton button = zoomButtons.get(denominator);
+            if (button != null) button.setSelected(true);
+            canvas.setZoomDenominator(denominator);
+        }
+        void applyViewState(int denominator, double centerX, double centerY) {
+            JToggleButton button = zoomButtons.get(denominator);
+            if (button != null) button.setSelected(true);
+            canvas.applyViewState(denominator, centerX, centerY);
         }
         void setTitle(String value) { title.setText(value); }
         void setImage(BufferedImage image, String text) {
@@ -322,9 +401,11 @@ public final class DarkroomDesktop extends JFrame {
         private BufferedImage image;
         // 0 means fit-to-panel; otherwise the preview is shown at 1/denominator scale.
         private int zoomDenominator;
-        private double panX, panY;
+        // The image point at the centre of the viewport, normalized to the image dimensions.
+        private double centerX = 0.5, centerY = 0.5;
         private java.awt.Point dragOrigin;
-        private double dragPanX, dragPanY;
+        private double dragCenterX, dragCenterY;
+        private Runnable viewChangeListener;
 
         ImageCanvas() {
             setOpaque(true);
@@ -335,47 +416,77 @@ public final class DarkroomDesktop extends JFrame {
             java.awt.event.MouseAdapter pan = new java.awt.event.MouseAdapter() {
                 public void mousePressed(java.awt.event.MouseEvent e) {
                     if (image == null || !isZoomedBeyondFit()) return;
-                    dragOrigin = e.getPoint(); dragPanX = panX; dragPanY = panY;
+                    dragOrigin = e.getPoint();
+                    dragCenterX = centerX;
+                    dragCenterY = centerY;
                 }
                 public void mouseDragged(java.awt.event.MouseEvent e) {
                     if (dragOrigin == null) return;
-                    panX = dragPanX + e.getX() - dragOrigin.x;
-                    panY = dragPanY + e.getY() - dragOrigin.y;
-                    clampPan(); repaint();
+                    double scale = displayScale();
+                    centerX = dragCenterX - (e.getX() - dragOrigin.x) / (image.getWidth() * scale);
+                    centerY = dragCenterY - (e.getY() - dragOrigin.y) / (image.getHeight() * scale);
+                    clampCenter();
+                    repaint();
+                    notifyViewChangeListener();
                 }
                 public void mouseReleased(java.awt.event.MouseEvent e) { dragOrigin = null; }
             };
             addMouseListener(pan);
             addMouseMotionListener(pan);
         }
-        void setImage(BufferedImage value) { image = value; panX = 0; panY = 0; repaint(); }
+        void setViewChangeListener(Runnable listener) { viewChangeListener = listener; }
+        private void notifyViewChangeListener() {
+            if (viewChangeListener != null) viewChangeListener.run();
+        }
+        void setImage(BufferedImage value) {
+            image = value;
+            centerX = centerY = 0.5;
+            repaint();
+            notifyViewChangeListener();
+        }
         void setZoomDenominator(int denominator) {
+            validateZoomDenominator(denominator);
+            zoomDenominator = denominator;
+            centerX = centerY = 0.5;
+            repaint();
+            notifyViewChangeListener();
+        }
+        void applyViewState(int denominator, double nextCenterX, double nextCenterY) {
+            validateZoomDenominator(denominator);
+            zoomDenominator = denominator;
+            centerX = nextCenterX;
+            centerY = nextCenterY;
+            clampCenter();
+            repaint();
+        }
+        private void validateZoomDenominator(int denominator) {
             if (denominator != 0 && denominator != 1 && denominator != 2 && denominator != 4)
                 throw new IllegalArgumentException("Zoom must be Fit, 1:1, 1:2 or 1:4");
-            zoomDenominator = denominator; panX = 0; panY = 0; repaint();
         }
         int getZoomDenominator() { return zoomDenominator; }
+        double getCenterX() { return centerX; }
+        double getCenterY() { return centerY; }
         private double fitScale() {
             if (image == null || getWidth() <= 0 || getHeight() <= 0) return 1.0;
             return Math.min(getWidth() / (double) image.getWidth(), getHeight() / (double) image.getHeight());
         }
-        private double displayScale() { return zoomDenominator == 0 ? fitScale() : 1.0 / zoomDenominator; }
+        private double displayScale() { return displayScale(zoomDenominator); }
+        private double displayScale(int denominator) {
+            return denominator == 0 ? fitScale() : 1.0 / denominator;
+        }
         private boolean isZoomedBeyondFit() {
             return image != null && displayScale() > fitScale() + 0.0001;
         }
-        private void clampPan() {
-            if (image == null) { panX = panY = 0; return; }
-            double width = image.getWidth() * displayScale(), height = image.getHeight() * displayScale();
-            if (width <= getWidth()) panX = 0;
-            else {
-                double horizontalOverflow = (width - getWidth()) / 2.0;
-                panX = Math.max(-horizontalOverflow, Math.min(horizontalOverflow, panX));
+        private void clampCenter() {
+            if (image == null) {
+                centerX = centerY = 0.5;
+                return;
             }
-            if (height <= getHeight()) panY = 0;
-            else {
-                double verticalOverflow = (height - getHeight()) / 2.0;
-                panY = Math.max(-verticalOverflow, Math.min(verticalOverflow, panY));
-            }
+            double scale = displayScale();
+            double halfVisibleX = Math.min(0.5, getWidth() / (image.getWidth() * scale) / 2.0);
+            double halfVisibleY = Math.min(0.5, getHeight() / (image.getHeight() * scale) / 2.0);
+            centerX = Math.max(halfVisibleX, Math.min(1.0 - halfVisibleX, centerX));
+            centerY = Math.max(halfVisibleY, Math.min(1.0 - halfVisibleY, centerY));
         }
         protected void paintComponent(Graphics graphics) {
             super.paintComponent(graphics);
@@ -385,12 +496,12 @@ public final class DarkroomDesktop extends JFrame {
                 g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
                 g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 if (image == null) return;
-                clampPan();
+                clampCenter();
                 double scale = displayScale();
                 int width = Math.max(1, (int) Math.round(image.getWidth() * scale));
                 int height = Math.max(1, (int) Math.round(image.getHeight() * scale));
-                int x = (getWidth() - width) / 2 + (int) Math.round(panX);
-                int y = (getHeight() - height) / 2 + (int) Math.round(panY);
+                int x = (getWidth() - width) / 2 + (int) Math.round((0.5 - centerX) * width);
+                int y = (getHeight() - height) / 2 + (int) Math.round((0.5 - centerY) * height);
                 g.drawImage(image, x, y, width, height, null);
             } finally { g.dispose(); }
         }
