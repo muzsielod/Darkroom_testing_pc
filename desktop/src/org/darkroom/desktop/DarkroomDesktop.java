@@ -433,6 +433,12 @@ public final class DarkroomDesktop extends JFrame {
             };
             addMouseListener(pan);
             addMouseMotionListener(pan);
+            addComponentListener(new java.awt.event.ComponentAdapter() {
+                public void componentResized(java.awt.event.ComponentEvent e) {
+                    clampCenter();
+                    notifyViewChangeListener();
+                }
+            });
         }
         void setViewChangeListener(Runnable listener) { viewChangeListener = listener; }
         private void notifyViewChangeListener() {
