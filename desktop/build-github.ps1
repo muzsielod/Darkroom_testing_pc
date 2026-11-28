@@ -116,7 +116,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Desktop tests failed' }
 if ($LASTEXITCODE -ne 0) { throw 'Desktop GUI tests failed' }
 
 & $jpackage --type app-image --name Darkroom --input $input --dest $Output --main-jar darkroom-desktop.jar `
-    --main-class org.darkroom.desktop.DarkroomDesktop --icon $icon --class-path $flatlafFileName `
+    --main-class org.darkroom.desktop.DarkroomDesktop --icon $icon `
     --java-options '-Ddarkroom.appdir=$APPDIR' --java-options '-Xmx2g'
 if ($LASTEXITCODE -ne 0) { throw 'jpackage failed' }
 
