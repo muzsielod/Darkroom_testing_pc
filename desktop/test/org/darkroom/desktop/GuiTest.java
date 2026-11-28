@@ -204,6 +204,28 @@ public class GuiTest {
                             || Math.abs(originalCenterY - 0.45) > 0.000001)
                         throw new AssertionError("resizing a preview pane did not keep both views on the same image centre");
 
+                    // A larger pane can fit the full image while the smaller pane is still cropped.
+                    // Dragging the cropped pane must still move both image centres together.
+                    setSize.invoke(originalCanvas, 250, 150);
+                    ((Component) originalCanvas).dispatchEvent(new ComponentEvent(
+                        (Component) originalCanvas, ComponentEvent.COMPONENT_RESIZED));
+                    setSize.invoke(filmCanvas, 100, 50);
+                    ((Component) filmCanvas).dispatchEvent(new ComponentEvent(
+                        (Component) filmCanvas, ComponentEvent.COMPONENT_RESIZED));
+                    setImage.invoke(originalCanvas, new BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB));
+                    setImage.invoke(filmCanvas, new BufferedImage(200, 100, BufferedImage.TYPE_INT_RGB));
+                    setZoom.invoke(originalCanvas, 1);
+                    drag((Component) filmCanvas, 50, 25, 55, 30);
+                    originalCenterX = (Double) getCenterX.invoke(originalCanvas);
+                    filmCenterX = (Double) getCenterX.invoke(filmCanvas);
+                    originalCenterY = (Double) getCenterY.invoke(originalCanvas);
+                    filmCenterY = (Double) getCenterY.invoke(filmCanvas);
+                    if (Math.abs(originalCenterX - filmCenterX) > 0.000001
+                            || Math.abs(originalCenterY - filmCenterY) > 0.000001
+                            || Math.abs(originalCenterX - 0.475) > 0.000001
+                            || Math.abs(originalCenterY - 0.45) > 0.000001)
+                        throw new AssertionError("panning the cropped pane did not move the full-fit pane to the same image centre");
+
                     linkViews.doClick();
                     ((JToggleButton) getZoomButton.invoke(filmCard, 4)).doClick();
                     if (((Integer) getZoom.invoke(originalCard)) != 1

@@ -329,7 +329,8 @@ public final class DarkroomDesktop extends JFrame {
                 int imagePixels = horizontal ? canvas.image.getWidth() : canvas.image.getHeight();
                 double displayedPixels = imagePixels * canvas.displayScale(denominator);
                 if (displayedPixels <= 0.0) continue;
-                double halfVisible = Math.min(0.5, viewport / displayedPixels / 2.0);
+                double halfVisible = viewport >= displayedPixels
+                    ? 0.0 : viewport / displayedPixels / 2.0;
                 lower = Math.max(lower, halfVisible);
                 upper = Math.min(upper, 1.0 - halfVisible);
             }
@@ -489,8 +490,10 @@ public final class DarkroomDesktop extends JFrame {
                 return;
             }
             double scale = displayScale();
-            double halfVisibleX = Math.min(0.5, getWidth() / (image.getWidth() * scale) / 2.0);
-            double halfVisibleY = Math.min(0.5, getHeight() / (image.getHeight() * scale) / 2.0);
+            double displayedWidth = image.getWidth() * scale;
+            double displayedHeight = image.getHeight() * scale;
+            double halfVisibleX = getWidth() >= displayedWidth ? 0.0 : getWidth() / displayedWidth / 2.0;
+            double halfVisibleY = getHeight() >= displayedHeight ? 0.0 : getHeight() / displayedHeight / 2.0;
             centerX = Math.max(halfVisibleX, Math.min(1.0 - halfVisibleX, centerX));
             centerY = Math.max(halfVisibleY, Math.min(1.0 - halfVisibleY, centerY));
         }
