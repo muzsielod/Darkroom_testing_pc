@@ -19,6 +19,7 @@ import java.util.prefs.Preferences;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import org.darkroom.FilmStock;
+import com.formdev.flatlaf.util.SystemFileChooser;
 
 public class GuiTest {
     private static Object field(Object o, String name) throws Exception {
@@ -60,6 +61,18 @@ public class GuiTest {
             final Object[] app = new Object[1];
             SwingUtilities.invokeAndWait(() -> {
                 try {
+                    SystemFileChooser photoChooser = DarkroomDesktop.createPhotoChooser();
+                    if (!photoChooser.isMultiSelectionEnabled())
+                        throw new AssertionError("photo picker should allow multi-selection");
+                    if (!"Select photos".equals(photoChooser.getDialogTitle()))
+                        throw new AssertionError("photo picker title missing");
+                    if (!(photoChooser.getFileFilter() instanceof SystemFileChooser.FileNameExtensionFilter))
+                        throw new AssertionError("photo picker should use the supported image filter");
+                    String[] photoExtensions =
+                        ((SystemFileChooser.FileNameExtensionFilter) photoChooser.getFileFilter()).getExtensions();
+                    if (!Arrays.equals(photoExtensions,
+                            new String[] {"jpg", "jpeg", "arw", "dng", "nef", "cr2", "raf"}))
+                        throw new AssertionError("photo picker extensions do not match supported input formats");
                     DarkroomDesktop frame = new DarkroomDesktop(preferences);
                     if (frame.getIconImages().size() != 7) throw new AssertionError("application window icon sizes missing");
                     if (frame.getIconImages().get(0).getWidth(null) != 16

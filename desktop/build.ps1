@@ -27,6 +27,32 @@ if ((Get-FileHash -LiteralPath $JpegSourceZip -Algorithm SHA256).Hash -ne '8CCB5
 }
 if (Test-Path -LiteralPath $Output) { throw "Output path already exists: $Output" }
 $Output = [System.IO.Path]::GetFullPath($Output)
+$flatlafVersion = '3.8'
+$flatlafFileName = "flatlaf-$flatlafVersion.jar"
+$flatlafJar = Join-Path $Output $flatlafFileName
+New-Item -ItemType Directory -Force $Output | Out-Null
+$flatlafUrls = @(
+    "https://repo.maven.apache.org/maven2/com/formdev/flatlaf/$flatlafVersion/$flatlafFileName",
+    "https://repo1.maven.org/maven2/com/formdev/flatlaf/$flatlafVersion/$flatlafFileName"
+)
+$flatlafDownloaded = $false
+foreach ($uri in $flatlafUrls) {
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $flatlafJar -ErrorAction Stop
+        $flatlafDownloaded = $true
+        break
+    } catch {
+        if (Test-Path -LiteralPath $flatlafJar) { Remove-Item -LiteralPath $flatlafJar -Force }
+    }
+}
+if (-not $flatlafDownloaded) { throw "Could not download FlatLaf $flatlafVersion from Maven Central." }
+$flatlafEntries = & $jar --list --file $flatlafJar
+if ($LASTEXITCODE -ne 0 -or
+    ($flatlafEntries -notcontains 'com/formdev/flatlaf/util/SystemFileChooser.class') -or
+    ($flatlafEntries -notcontains 'com/formdev/flatlaf/ui/FlatNativeWindowsLibrary.class')) {
+    throw "FlatLaf $flatlafVersion JAR is invalid or does not contain the native Windows file chooser."
+}
+
 $classes = Join-Path $Output 'classes'
 $input = Join-Path $Output 'input'
 $testClasses = Join-Path $Output 'test-classes'
@@ -35,7 +61,7 @@ $shared = @('FilmStock.java', 'FilmLook.java', 'DevelopSettings.java', 'JpegExif
     Join-Path $root "app\src\main\java\org\darkroom\$_"
 }
 $sources = @(Get-ChildItem (Join-Path $PSScriptRoot 'src') -Recurse -Filter '*.java' | ForEach-Object { $_.FullName }) + $shared
-& $javac -encoding UTF-8 -d $classes $sources
+& $javac -encoding UTF-8 -cp $flatlafJar -d $classes $sources
 if ($LASTEXITCODE -ne 0) { throw 'Java compilation failed' }
 $icon = Join-Path $Output 'darkroom.ico'
 $iconSource = Join-Path $PSScriptRoot 'resources\camera-icon.png'
@@ -55,6 +81,9 @@ $profiles.Name | Set-Content -Encoding ascii (Join-Path $films 'index.txt')
 if ($LASTEXITCODE -ne 0) { throw 'JAR creation failed' }
 Expand-Archive -LiteralPath $DecoderZip -DestinationPath $input
 Copy-Item -LiteralPath $DcrawSourceZip -Destination (Join-Path $input 'dcraw-source.zip')
+Copy-Item -LiteralPath $flatlafJar -Destination $input
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'vendor\flatlaf-3.8-LICENSE.txt') -Destination (Join-Path $input 'LICENSE-FlatLaf.txt')
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'vendor\flatlaf-3.8-NOTICE.txt') -Destination (Join-Path $input 'NOTICE-FlatLaf.txt')
 Copy-Item -LiteralPath $JpegSourceZip -Destination (Join-Path $input 'libjpeg-turbo-source.zip')
 Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination (Join-Path $input 'LICENSE-Darkroom.txt')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.md') -Destination (Join-Path $input 'README.txt')
@@ -67,17 +96,19 @@ Copy-Item -Recurse (Join-Path $PSScriptRoot 'src'), (Join-Path $PSScriptRoot 'te
 Copy-Item -LiteralPath $shared -Destination $srcJava
 Copy-Item -Recurse (Join-Path $root 'app\src\main\assets\films') -Destination $srcAssets
 Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination $src
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.md'), (Join-Path $PSScriptRoot 'build.ps1'), (Join-Path $PSScriptRoot 'shared-film.json'), (Join-Path $PSScriptRoot 'check-shared-film.ps1'), (Join-Path $PSScriptRoot 'update-shared-film.ps1'), (Join-Path $PSScriptRoot 'test-package-icon.ps1'), (Join-Path $PSScriptRoot 'Create desktop shortcut.cmd'), (Join-Path $PSScriptRoot 'Create desktop shortcut.ps1') -Destination $srcDesktop
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.md'), (Join-Path $PSScriptRoot 'build.ps1'), (Join-Path $PSScriptRoot 'shared-film.json'), (Join-Path $PSScriptRoot 'check-shared-film.ps1'), (Join-Path $PSScriptRoot 'update-shared-film.ps1'), (Join-Path $PSScriptRoot 'test-package-icon.ps1'), (Join-Path $PSScriptRoot 'Create desktop shortcut.cmd'), (Join-Path $PSScriptRoot 'Create desktop shortcut.ps1'), (Join-Path $PSScriptRoot 'vendor\flatlaf-3.8-LICENSE.txt'), (Join-Path $PSScriptRoot 'vendor\flatlaf-3.8-NOTICE.txt') -Destination $srcDesktop
 Compress-Archive -Path (Join-Path $src '*') -DestinationPath (Join-Path $input 'darkroom-source.zip')
 $tests = @(Get-ChildItem (Join-Path $PSScriptRoot 'test') -Recurse -Filter '*.java' | ForEach-Object { $_.FullName })
-& $javac -encoding UTF-8 -cp $classes -d $testClasses $tests
+& $javac -encoding UTF-8 -cp "$classes;$flatlafJar" -d $testClasses $tests
 if ($LASTEXITCODE -ne 0) { throw 'Test compilation failed' }
-$testArgs = @('-Djava.awt.headless=true', '-Xmx2g', '-cp', "$classes;$testClasses", 'org.darkroom.desktop.DesktopTest')
+$testArgs = @('-Djava.awt.headless=true', '-Xmx2g', '-cp', "$classes;$flatlafJar;$testClasses", 'org.darkroom.desktop.DesktopTest')
 if ($RawSample) { $testArgs += @($RawSample, (Join-Path $input 'dcraw.exe')) }
 & $java $testArgs
 if ($LASTEXITCODE -ne 0) { throw 'Desktop tests failed' }
+& $java '-Xmx2g' -cp "$classes;$flatlafJar;$testClasses" org.darkroom.desktop.GuiTest
+if ($LASTEXITCODE -ne 0) { throw 'Desktop GUI tests failed' }
 & $jpackage --type app-image --name Darkroom --input $input --dest $Output --main-jar darkroom-desktop.jar `
-    --main-class org.darkroom.desktop.DarkroomDesktop --icon $icon --java-options '-Ddarkroom.appdir=$APPDIR' --java-options '-Xmx2g'
+    --main-class org.darkroom.desktop.DarkroomDesktop --icon $icon --class-path $flatlafFileName --java-options '-Ddarkroom.appdir=$APPDIR' --java-options '-Xmx2g'
 if ($LASTEXITCODE -ne 0) { throw 'Packaging failed' }
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'Create desktop shortcut.cmd'), (Join-Path $PSScriptRoot 'Create desktop shortcut.ps1') -Destination (Join-Path $Output 'Darkroom')
 Copy-Item -LiteralPath $icon -Destination (Join-Path $Output 'Darkroom\Darkroom-camera-f5d50ed3.ico')

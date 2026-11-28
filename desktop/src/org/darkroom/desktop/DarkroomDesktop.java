@@ -3,6 +3,7 @@ package org.darkroom.desktop;
 
 import org.darkroom.FilmStock;
 import org.darkroom.DevelopSettings;
+import com.formdev.flatlaf.util.SystemFileChooser;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
@@ -562,11 +563,26 @@ public final class DarkroomDesktop extends JFrame {
             return super.getListCellRendererComponent(list, value instanceof FilmStock ? ((FilmStock) value).name : value, index, selected, focus);
         }
     }
-    private void choosePhotos() {
-        JFileChooser chooser = new JFileChooser();
+    static SystemFileChooser createPhotoChooser() {
+        SystemFileChooser chooser = new SystemFileChooser();
+        chooser.setDialogTitle("Select photos");
         chooser.setMultiSelectionEnabled(true);
-        chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("Photos (JPEG and RAW)", "jpg", "jpeg", "arw", "dng", "nef", "cr2", "raf"));
-        if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) addFiles(java.util.Arrays.asList(chooser.getSelectedFiles()));
+        SystemFileChooser.FileNameExtensionFilter photos =
+            new SystemFileChooser.FileNameExtensionFilter("Photos (JPEG and RAW)",
+                "jpg", "jpeg", "arw", "dng", "nef", "cr2", "raf");
+        chooser.addChoosableFileFilter(photos);
+        chooser.setFileFilter(photos);
+        return chooser;
+    }
+
+    private void choosePhotos() {
+        // On Windows 10+, FlatLaf uses the native Explorer-style Open dialog.
+        // Users can switch to the Windows thumbnail or Preview pane views there.
+        SystemFileChooser chooser = createPhotoChooser();
+        if (chooser.showOpenDialog(this) == SystemFileChooser.APPROVE_OPTION) {
+            File[] selected = chooser.getSelectedFiles();
+            if (selected.length > 0) addFiles(java.util.Arrays.asList(selected));
+        }
     }
     private void addFiles(List<File> files) {
         int rejected = 0, added = 0;

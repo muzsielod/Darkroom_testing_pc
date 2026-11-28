@@ -35,6 +35,32 @@ foreach ($entry in $expected.GetEnumerator()) {
 
 $Output = [IO.Path]::GetFullPath($Output)
 if (Test-Path -LiteralPath $Output) { Remove-Item -LiteralPath $Output -Recurse -Force }
+$flatlafVersion = '3.8'
+$flatlafFileName = "flatlaf-$flatlafVersion.jar"
+$flatlafJar = Join-Path $Output $flatlafFileName
+New-Item -ItemType Directory -Force $Output | Out-Null
+$flatlafUrls = @(
+    "https://repo.maven.apache.org/maven2/com/formdev/flatlaf/$flatlafVersion/$flatlafFileName",
+    "https://repo1.maven.org/maven2/com/formdev/flatlaf/$flatlafVersion/$flatlafFileName"
+)
+$flatlafDownloaded = $false
+foreach ($uri in $flatlafUrls) {
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri $uri -OutFile $flatlafJar -ErrorAction Stop
+        $flatlafDownloaded = $true
+        break
+    } catch {
+        if (Test-Path -LiteralPath $flatlafJar) { Remove-Item -LiteralPath $flatlafJar -Force }
+    }
+}
+if (-not $flatlafDownloaded) { throw "Could not download FlatLaf $flatlafVersion from Maven Central." }
+$flatlafEntries = & $jar --list --file $flatlafJar
+if ($LASTEXITCODE -ne 0 -or
+    ($flatlafEntries -notcontains 'com/formdev/flatlaf/util/SystemFileChooser.class') -or
+    ($flatlafEntries -notcontains 'com/formdev/flatlaf/ui/FlatNativeWindowsLibrary.class')) {
+    throw "FlatLaf $flatlafVersion JAR is invalid or does not contain the native Windows file chooser."
+}
+
 $classes = Join-Path $Output 'classes'
 $input = Join-Path $Output 'input'
 $testClasses = Join-Path $Output 'test-classes'
@@ -44,7 +70,7 @@ $shared = @('FilmStock.java', 'FilmLook.java', 'DevelopSettings.java', 'JpegExif
     Join-Path $root "app\src\main\java\org\darkroom\$_"
 }
 $desktopSources = @(Get-ChildItem (Join-Path $PSScriptRoot 'src') -Recurse -Filter '*.java' | ForEach-Object { $_.FullName })
-& $javac -encoding UTF-8 -d $classes ($desktopSources + $shared)
+& $javac -encoding UTF-8 -cp $flatlafJar -d $classes ($desktopSources + $shared)
 if ($LASTEXITCODE -ne 0) { throw 'Java compilation failed' }
 
 $iconSource = Join-Path $PSScriptRoot 'resources\camera-icon.png'
@@ -66,7 +92,9 @@ $profiles.Name | Set-Content -Encoding ascii (Join-Path $films 'index.txt')
 
 & $jar --create --file (Join-Path $input 'darkroom-desktop.jar') --main-class org.darkroom.desktop.DarkroomDesktop -C $classes .
 if ($LASTEXITCODE -ne 0) { throw 'JAR creation failed' }
-Copy-Item -LiteralPath $dcraw, $jpegDll, $dcrawSource, $jpegSource -Destination $input
+Copy-Item -LiteralPath $dcraw, $jpegDll, $dcrawSource, $jpegSource, $flatlafJar -Destination $input
+Copy-Item -LiteralPath (Join-Path $vendor 'flatlaf-3.8-LICENSE.txt') -Destination (Join-Path $input 'LICENSE-FlatLaf.txt')
+Copy-Item -LiteralPath (Join-Path $vendor 'flatlaf-3.8-NOTICE.txt') -Destination (Join-Path $input 'NOTICE-FlatLaf.txt')
 Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination (Join-Path $input 'LICENSE-Darkroom.txt')
 Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'README.md') -Destination (Join-Path $input 'README.txt')
 
@@ -80,15 +108,15 @@ foreach ($name in @('app', 'desktop', 'LICENSE', 'README.md', 'CHANGELOG.md', '.
 Compress-Archive -Path (Join-Path $source '*') -DestinationPath (Join-Path $input 'darkroom-source.zip') -CompressionLevel Optimal
 
 $tests = @(Get-ChildItem (Join-Path $PSScriptRoot 'test') -Recurse -Filter '*.java' | ForEach-Object { $_.FullName })
-& $javac -encoding UTF-8 -cp $classes -d $testClasses $tests
+& $javac -encoding UTF-8 -cp "$classes;$flatlafJar" -d $testClasses $tests
 if ($LASTEXITCODE -ne 0) { throw 'Test compilation failed' }
-& $java '-Djava.awt.headless=true' '-Xmx2g' -cp "$classes;$testClasses" org.darkroom.desktop.DesktopTest
+& $java '-Djava.awt.headless=true' '-Xmx2g' -cp "$classes;$flatlafJar;$testClasses" org.darkroom.desktop.DesktopTest
 if ($LASTEXITCODE -ne 0) { throw 'Desktop tests failed' }
-& $java '-Xmx2g' -cp "$classes;$testClasses" org.darkroom.desktop.GuiTest
+& $java '-Xmx2g' -cp "$classes;$flatlafJar;$testClasses" org.darkroom.desktop.GuiTest
 if ($LASTEXITCODE -ne 0) { throw 'Desktop GUI tests failed' }
 
 & $jpackage --type app-image --name Darkroom --input $input --dest $Output --main-jar darkroom-desktop.jar `
-    --main-class org.darkroom.desktop.DarkroomDesktop --icon $icon `
+    --main-class org.darkroom.desktop.DarkroomDesktop --icon $icon --class-path $flatlafFileName `
     --java-options '-Ddarkroom.appdir=$APPDIR' --java-options '-Xmx2g'
 if ($LASTEXITCODE -ne 0) { throw 'jpackage failed' }
 

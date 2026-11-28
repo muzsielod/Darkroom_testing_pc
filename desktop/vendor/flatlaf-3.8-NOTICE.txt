@@ -1,0 +1,7 @@
+FlatLaf 3.8
+Copyright 2025 FormDev Software GmbH
+
+Darkroom bundles FlatLaf to display the operating system's native file chooser.
+FlatLaf is licensed under the Apache License, Version 2.0; see flatlaf-3.8-LICENSE.txt.
+Upstream project: https://github.com/JFormDesigner/FlatLaf
+Maven artifact: com.formdev:flatlaf:3.8

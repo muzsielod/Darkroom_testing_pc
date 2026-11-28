@@ -13,12 +13,19 @@ The desktop renderer intentionally uses **two grain scales only**: fine pixel-sc
 1. Extract the complete `Darkroom-Windows` folder.
 2. Open `Darkroom\Darkroom.exe`.
 3. Add JPEG or supported RAW photos by drag-and-drop or **Add photos**.
-4. Choose a film for each row, or select a film and click **Apply to all**.
-5. Choose an existing output folder and click **Develop**.
+4. Choose photos from the Windows-native Open dialog (Windows 10+) or drag them into the app. The dialog supports multi-select and the usual Windows thumbnail/Preview pane views; Windows RAW thumbnail support depends on installed codecs.
+5. Choose a film for each row, or select a film and click **Apply to all**.
+6. Choose an existing output folder and click **Develop**.
 
 Existing files are never overwritten. A numbered suffix is added when an output name already exists. Select one or more photos using the same film and click **Film settings** to adjust highlight tone, shadow tone, grain, detail, halation, contrast, saturation and highlight rolloff. Settings are held for the current queue only.
 
 **Auto white balance for all** applies to the current queue and photos added later. A per-photo checkbox can override it. Auto white balance starts off at each launch. For RAW files, the decoder uses the sensor data; for JPEG files, the app estimates a cast from the rendered image. This estimate can be wrong in strongly coloured scenes.
+
+## Photo selection
+
+On Windows 10 and newer, **Add photos** opens the native Windows file picker through FlatLaf's SystemFileChooser. It supports multiple selection and the standard Explorer thumbnail and Preview pane views. Use the dialog's view controls to switch to large thumbnails or enable the Preview pane. JPEG thumbnails are normally available through Windows; RAW thumbnails depend on a compatible Windows RAW image extension/codec. Darkroom's own RAW decoder is independent of those Windows thumbnail codecs.
+
+The native picker is bundled with FlatLaf 3.8 (Apache License 2.0). Unsupported environments fall back to the standard Swing chooser.
 
 ## Preview
 

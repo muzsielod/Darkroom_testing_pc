@@ -9,12 +9,15 @@ Portable Windows x64 film-development application for Sony A7 (ILCE-7) JPEG and 
 - Uses the restored Android Priority 5 profile snapshot from [`Darkroom_testing`](https://github.com/muzsielod/Darkroom_testing), baseline commit `91766016fb1d5f7dbbd158f02e2d70aa18179ee3`.
 - Includes 30 profiles: 18 colour, 8 conventional black-and-white and 4 spectral/IR.
 - Imports JPEG plus Sony ARW, DNG, NEF, CR2 and RAF (RAW support depends on the bundled dcraw build).
+- Opens photos with the Windows-native Explorer file picker on Windows 10+, including multi-select and Windows thumbnail/Preview pane views. Unsupported environments fall back to the Swing chooser.
 - Assigns film individually or globally to the current photo queue.
 - Adds an optional, resizable preview workspace: Original on top, Film Look below. The original table-first layout remains available with a Show/Hide preview toggle.
 - Refreshes previews asynchronously when the selected photo, film, settings or auto white balance changes. Preview and export use the same `FilmLook` engine; previews are downscaled to a maximum 1400 px long edge for responsiveness.
 - Original and Film Look previews have linked **Fit**, **1:1**, **1:2** and **1:4** zoom by default. Zooming or dragging either pane synchronizes the image centre in both panes so the same photo detail stays under inspection, even when the panes have different sizes. Turn off **Link views** to inspect independently. 1:1 means one display pixel per pixel of the rendered preview; the preview itself is capped at 1400 px on its long edge.
 - Supports per-film settings, custom profile folders, EXIF orientation handling and source-preserving JPEG export.
 - Uses **fine and medium grain only**. There is no coarse grain field. The medium lattice is capped at 12 pixels and contributes less than the fine texture.
+
+Windows photo thumbnails use the Windows shell's installed thumbnail handlers. JPEG thumbnails are normally available by default; RAW thumbnail previews depend on a compatible Windows RAW image extension/codec. This does not affect Darkroom's own RAW decoding and development.
 
 The spectral profiles are RGB-derived simulations from the rendered input. They cannot reconstruct physical NIR data absent from a normal JPEG. RAW files are demosaiced to 8-bit sRGB before film processing; output is therefore not promised to be pixel-identical to the camera pipeline.
 
