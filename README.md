@@ -53,3 +53,13 @@ The automated test suite covers profile loading and overrides, all 30 built-in p
 ## Licence
 
 Darkroom is GPL-2.0-or-later. Decoder and JPEG library source archives and notices are included under `desktop/vendor`. The bundled Java runtime carries its own legal notices.
+
+## Disclaimer
+
+**Development and test status.** Darkroom for Windows in this repository is a development/testing build. Its current version, profile snapshot, bundled Java runtime, RAW decoder, and Windows integration may change between commits. Test-suite coverage does not guarantee correct rendering or reliable operation with every Windows PC, camera, RAW variant, or image file.
+
+**File and device safety.** Always retain backups and test with copies before processing important photographs or large batches. Confirm the selected input and output folders, inspect the exported images and metadata, and do not assume that a RAW file supported by another tool will decode identically here. Stop testing if the application behaves unexpectedly or consumes excessive system resources.
+
+**No warranty or liability.** This software is provided “AS IS”, without warranties or guarantees of any kind. To the fullest extent permitted by applicable law, the author and contributors disclaim responsibility and liability for loss or damage arising from installation, use, testing, misuse, failure, or inability to operate, including damage to computers, storage devices, source photographs, exported files, metadata, or other products. Nothing in this notice excludes liability that cannot lawfully be excluded.
+
+**Reuse and licensing.** This repository's existing `LICENSE` remains in force. Reuse, modification, and redistribution must comply with it and all third-party licenses and notices, including bundled Java, RAW-decoder, and JPEG-library material. Preserve required notices and check the bundled legal files before redistributing an application package.
