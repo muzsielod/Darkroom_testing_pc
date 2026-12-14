@@ -44,9 +44,8 @@ final class FilmEngineTest {
         }
         if (FilmLook.grainCellForSize(1732, 1000, 1) != 4
                 || FilmLook.grainCellForSize(800, 500, 1) != 2
-                || FilmLook.grainCellForSize(6000, 4000, 1) != 14
-                || FilmLook.coarseGrainCellForMedium(14) != 35) {
-            throw new AssertionError("multi-scale grain must preserve the camera app's relative size");
+                || FilmLook.grainCellForSize(6000, 4000, 1) != 14) {
+            throw new AssertionError("fine/medium grain must preserve its calibrated relative size");
         }
 
         // A flat midtone should gain fine emulsion texture without harsh additive clipping.

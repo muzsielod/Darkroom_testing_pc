@@ -2,8 +2,9 @@
 
 ## Unreleased
 
-- Replaced additive sRGB grain with the camera app's density-aware linear-light exposure grain, combining dominant fine emulsion texture with restrained correlated medium/coarse fields.
-- Preserved per-film grain amount, size, colour and tone response, and added checks for natural midtone grain range, deterministic output and seamless strip processing.
+- Removed the broad coarse-grain layer from the Windows renderer. Grain now uses fine emulsion texture with a restrained medium field, applied as a density-aware linear-light exposure variation.
+- Reduced CineStill 800T's default grain amount and scale for more natural skin rendering; colour response and halation are unchanged.
+- Updated regression checks for the fine/medium grain model, deterministic output and seamless strip processing.
 
 - Replaced the Java photo browser with the Windows-native Open dialog on Windows 10+, retaining multi-select and supported JPEG/RAW filters. Users can use standard Windows thumbnail and Preview pane views.
 - Bundled FlatLaf 3.8 and its Apache 2.0 license/notice; unsupported environments automatically fall back to JFileChooser.

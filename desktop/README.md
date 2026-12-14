@@ -6,7 +6,7 @@ The built-in catalogue contains the 30 restored Priority 5 profiles from `muzsie
 
 ## Grain
 
-The desktop renderer uses the camera app's **density-aware grain model**: fine emulsion noise is dominant, with restrained correlated medium and coarse fields for natural clumping. Grain is applied as an exposure variation in linear light rather than by adding the same sRGB value to every channel. Film-specific grain amount, size, colour and tone response are preserved; the larger correlated field contributes less than the fine texture.
+The desktop renderer uses **fine emulsion noise plus one restrained medium field**. The broad coarse-grain layer has been removed because it created visible patches at full-resolution export, especially on skin. Grain remains density-aware and is applied as an exposure variation in linear light rather than by adding the same sRGB value to every channel. Film-specific colour and tone rendering are unchanged. CineStill 800T now uses a finer, lower-strength grain setting by default.
 
 ## Use
 
@@ -47,7 +47,7 @@ The release folder already contains `Darkroom.exe`, the Java 17 runtime, the com
 
 For source rebuilds, use Windows x64 JDK 17 and the pinned decoder/source archives described in `build.ps1`. Run `desktop\build.ps1` with the required paths; it verifies the local source/profile snapshot, compiles the app, runs the Java test suite and produces a portable app image and ZIP. The source archive bundled with the release includes the full application source, tests, profiles and license texts.
 
-The test suite checks all 30 profiles, spectral parsing and monochrome output, per-file JPEG export, EXIF orientation, metadata writing, RAW decoder errors, GUI interactions, density-aware grain bounds, deterministic output and seamless strip continuity. A real Sony ARW sample is optional for the additional RAW test.
+The test suite checks all 30 profiles, spectral parsing and monochrome output, per-file JPEG export, EXIF orientation, metadata writing, RAW decoder errors, GUI interactions, fine/medium grain bounds, deterministic output and seamless strip continuity. A real Sony ARW sample is optional for the additional RAW test.
 
 ## Licences
 

@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "app/src/main/java/org/darkroom/FilmLook.java",
-      "sha256": "71690cec5b3a51ed208686e333d6aaef8fe7639109e032d4b958a5afd40790f7"
+      "sha256": "d6a0868bc359f623a149e50b3c8f6929ee2726e514c6f575617dbe259e8544a0"
     },
     {
       "path": "app/src/main/java/org/darkroom/FilmStock.java",
@@ -31,7 +31,7 @@
     },
     {
       "path": "app/src/main/assets/films/cine800t.film",
-      "sha256": "2200bdf557d23c0fc6391e0d73cab35c731a03e2f0d031db3d934e83db916748"
+      "sha256": "75b4f5f09616d8a83769ac48fed8436d1acd1447a53cb4090c6514f1a4e68b6c"
     },
     {
       "path": "app/src/main/assets/films/colorplus200.film",
@@ -138,5 +138,5 @@
       "sha256": "43fdf282c2495064e82935e973e0eac0ab9ec7b65aaa4a4d904b40108115b73d"
     }
   ],
-  "notes": "Profile tuning snapshot references the restored Android Priority 5 baseline. Java engine files are the Windows standalone port and are locally adapted for desktop rendering, including density-aware multi-scale linear-light grain."
+  "notes": "Profile tuning snapshot references the restored Android Priority 5 baseline. Windows renderer uses fine pixel grain plus one smaller medium field only; the artificial coarse layer is removed."
 }
