@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "app/src/main/java/org/darkroom/FilmLook.java",
-      "sha256": "49b803c8eea498dd4c776377c2dc33eb64c60d5b1b30eac8fbb93abe6beb3fa7"
+      "sha256": "5b1c50d3873df1f40bc90fb4b9629d552facfa18b772323cf5d55557131f3ea8"
     },
     {
       "path": "app/src/main/java/org/darkroom/FilmStock.java",
@@ -138,5 +138,5 @@
       "sha256": "43fdf282c2495064e82935e973e0eac0ab9ec7b65aaa4a4d904b40108115b73d"
     }
   ],
-  "notes": "Profile tuning snapshot references the restored Android Priority 5 baseline. Java engine files are the Windows standalone port and are locally adapted for desktop rendering and fine/medium-only grain."
+  "notes": "Profile tuning snapshot references the restored Android Priority 5 baseline. Java engine files are the Windows standalone port and are locally adapted for desktop rendering, including density-aware multi-scale linear-light grain."
 }
