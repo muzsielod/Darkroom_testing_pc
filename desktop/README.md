@@ -6,7 +6,7 @@ The built-in catalogue contains the 30 restored Priority 5 profiles from `muzsie
 
 ## Grain
 
-The desktop renderer intentionally uses **two grain scales only**: fine pixel-scale noise plus one bounded medium-scale lattice. There is no coarse grain field. The medium lattice is capped at 12 pixels and contributes less than the fine texture. This is intended to avoid the broad, blocky grain patches seen in the earlier three-scale PC build.
+The desktop renderer uses the camera app's **density-aware grain model**: fine emulsion noise is dominant, with restrained correlated medium and coarse fields for natural clumping. Grain is applied as an exposure variation in linear light rather than by adding the same sRGB value to every channel. Film-specific grain amount, size, colour and tone response are preserved; the larger correlated field contributes less than the fine texture.
 
 ## Use
 
@@ -39,7 +39,7 @@ The bundled dcraw decoder supports Sony A7 ARW and many older RAW encodings. The
 
 The desktop app exports full-resolution JPEGs. It preserves selected capture/GPS EXIF fields for JPEG inputs, normalizes orientation and writes film settings to metadata. It does not copy all camera-specific EXIF, thumbnails or RAW metadata. JPEG decoding, RAW demosaicing, white balance and JPEG encoding differ from the camera pipeline, so output is not promised to be pixel-identical to the camera.
 
-The desktop engine is a standalone Java implementation adapted from the camera film-processing stages and profile format. It includes spectral classification, channel mixing, film-specific hue response, monochrome sensitivity, detail, tone curves, halation and fine/medium grain. It is not a byte-for-byte port of Android bitmap decoding or JPEG encoding.
+The desktop engine is a standalone Java implementation adapted from the camera film-processing stages and profile format. It includes spectral classification, channel mixing, film-specific hue response, monochrome sensitivity, detail, tone curves, halation and density-aware multi-scale grain. It is not a byte-for-byte port of Android bitmap decoding or JPEG encoding.
 
 ## Build and tests
 
@@ -47,7 +47,7 @@ The release folder already contains `Darkroom.exe`, the Java 17 runtime, the com
 
 For source rebuilds, use Windows x64 JDK 17 and the pinned decoder/source archives described in `build.ps1`. Run `desktop\build.ps1` with the required paths; it verifies the local source/profile snapshot, compiles the app, runs the Java test suite and produces a portable app image and ZIP. The source archive bundled with the release includes the full application source, tests, profiles and license texts.
 
-The test suite checks all 30 profiles, spectral parsing and monochrome output, per-file JPEG export, EXIF orientation, metadata writing, RAW decoder errors, GUI interactions, and deterministic fine/medium-grain output. A real Sony ARW sample is optional for the additional RAW test.
+The test suite checks all 30 profiles, spectral parsing and monochrome output, per-file JPEG export, EXIF orientation, metadata writing, RAW decoder errors, GUI interactions, density-aware grain bounds, deterministic output and seamless strip continuity. A real Sony ARW sample is optional for the additional RAW test.
 
 ## Licences
 

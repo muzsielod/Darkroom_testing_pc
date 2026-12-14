@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Replaced additive sRGB grain with the camera app's density-aware linear-light exposure grain, combining dominant fine emulsion texture with restrained correlated medium/coarse fields.
+- Preserved per-film grain amount, size, colour and tone response, and added checks for natural midtone grain range, deterministic output and seamless strip processing.
+
 - Replaced the Java photo browser with the Windows-native Open dialog on Windows 10+, retaining multi-select and supported JPEG/RAW filters. Users can use standard Windows thumbnail and Preview pane views.
 - Bundled FlatLaf 3.8 and its Apache 2.0 license/notice; unsupported environments automatically fall back to JFileChooser.
 - Added GUI checks for photo-picker multi-select and supported extensions.

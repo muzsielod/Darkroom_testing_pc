@@ -44,8 +44,66 @@ final class FilmEngineTest {
         }
         if (FilmLook.grainCellForSize(1732, 1000, 1) != 4
                 || FilmLook.grainCellForSize(800, 500, 1) != 2
-                || FilmLook.grainCellForSize(6000, 4000, 1) != 12) {
-            throw new AssertionError("fine/medium grain scale must stay bounded; no coarse layer");
+                || FilmLook.grainCellForSize(6000, 4000, 1) != 14
+                || FilmLook.coarseGrainCellForMedium(14) != 35) {
+            throw new AssertionError("multi-scale grain must preserve the camera app's relative size");
+        }
+
+        // A flat midtone should gain fine emulsion texture without harsh additive clipping.
+        int grainWidth = 256, grainHeight = 192;
+        int[] flat = new int[grainWidth * grainHeight];
+        Arrays.fill(flat, 0xff777777);
+        FilmStock grainStock = new FilmStock("grain-test", "Grain test", "");
+        grainStock.grainSize = 1;
+        grainStock.grainColor = 0.45;
+        grainStock.grainFloor = 0.15;
+        DevelopSettings grainSettings = new DevelopSettings();
+        grainSettings.grain = 60;
+        grainSettings.detail = 50;
+        grainSettings.halation = 0;
+        int[] fullGrain = new int[flat.length];
+        new FilmLook(grainStock, grainSettings, 991, grainWidth, grainHeight)
+            .process(flat, grainWidth, grainHeight, 0, grainHeight, fullGrain, 0);
+        int min = 255, max = 0;
+        long total = 0;
+        for (int pixel : fullGrain) {
+            int value = (pixel >> 16) & 255;
+            min = Math.min(min, value);
+            max = Math.max(max, value);
+            total += value;
+        }
+        double mean = total / (double) fullGrain.length;
+        if (max - min < 8 || max - min > 150 || Math.abs(mean - 119.0) > 16.0) {
+            throw new AssertionError("film-density grain should be visible but restrained: range="
+                + (max - min) + ", mean=" + mean);
+        }
+
+        // The cached medium/coarse fields must remain identical when the image is processed in strips.
+        int[] stripGrain = new int[flat.length];
+        FilmLook stripLook = new FilmLook(grainStock, grainSettings, 991, grainWidth, grainHeight);
+        for (int y = 0; y < grainHeight; y += 24) {
+            int rows = Math.min(24, grainHeight - y);
+            int[] inputRows = Arrays.copyOfRange(flat, y * grainWidth, (y + rows) * grainWidth);
+            int[] outputRows = new int[inputRows.length];
+            stripLook.process(inputRows, grainWidth, rows, 0, rows, outputRows, y);
+            System.arraycopy(outputRows, 0, stripGrain, y * grainWidth, outputRows.length);
+        }
+        if (!Arrays.equals(fullGrain, stripGrain)) {
+            throw new AssertionError("grain must be seamless across desktop processing strips");
+        }
+
+        // Grain disabled must not leave residual noise or alter deterministic base rendering.
+        DevelopSettings noGrain = new DevelopSettings();
+        noGrain.grain = 0;
+        noGrain.detail = 50;
+        noGrain.halation = 0;
+        int[] cleanA = new int[flat.length], cleanB = new int[flat.length];
+        new FilmLook(grainStock, noGrain, 991, grainWidth, grainHeight)
+            .process(flat, grainWidth, grainHeight, 0, grainHeight, cleanA, 0);
+        new FilmLook(grainStock, noGrain, 991, grainWidth, grainHeight)
+            .process(flat, grainWidth, grainHeight, 0, grainHeight, cleanB, 0);
+        if (!Arrays.equals(cleanA, cleanB)) {
+            throw new AssertionError("grain-off rendering should be deterministic");
         }
 
         String properties = "name=Spectral test\nspectral=true\nirGreen=1.8\nirBlue=2.4\nirRed=0.2\n"
