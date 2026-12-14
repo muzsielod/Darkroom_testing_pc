@@ -22,7 +22,7 @@ public class FilmLook {
     private final int[] grainTone = new int[256];
     private static final int GRAIN_GAIN_CENTER = 80;
     private static final int[] GRAIN_GAIN = makeGrainGainTable();
-    private static final int[] SRGB_TO_LINEAR = makeSrgbToLinearTable();
+    private static final int[] SRGB_TO_LINEAR = makeSrgbToLinear();
     private static final int[] LINEAR_TO_SRGB = makeLinearToSrgbTable();
     private static final byte[] DENSITY_GRAIN_TABLE = makeDensityGrainTable();
     private final int[] satTab = new int[256];
@@ -207,8 +207,6 @@ public class FilmLook {
         }
         return table;
     }
-    private static final int[] SRGB_TO_LINEAR = makeSrgbToLinear();
-
     private static int linearToSrgb(int value) {
         double v = Math.max(0, Math.min(65535, value)) / 65535.0;
         double s = v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1.0 / 2.4) - 0.055;
@@ -459,16 +457,6 @@ public class FilmLook {
         for (int delta = -GRAIN_GAIN_CENTER; delta <= GRAIN_GAIN_CENTER; delta++) {
             // At middle grey, 48 code values are approximately one sRGB exposure stop.
             table[delta + GRAIN_GAIN_CENTER] = (int) Math.round(256.0 * Math.pow(2.0, delta / 48.0));
-        }
-        return table;
-    }
-
-    private static int[] makeSrgbToLinearTable() {
-        int[] table = new int[256];
-        for (int i = 0; i < table.length; i++) {
-            double s = i / 255.0;
-            double linear = s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-            table[i] = (int) Math.round(linear * 65535.0);
         }
         return table;
     }
